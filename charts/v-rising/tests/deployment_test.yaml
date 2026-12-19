@@ -72,6 +72,32 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].env
           content: { name: FOO, value: bar }
+  - it: omits envFrom by default
+    asserts:
+      - exists: { path: "spec.template.spec.containers[0].env" }
+      - notExists: { path: "spec.template.spec.containers[0].envFrom" }
+  - it: renders extraEnvFrom verbatim alongside extraEnv
+    set:
+      extraEnv:
+        FOO: bar
+      extraEnvFrom:
+        - secretRef:
+            name: my-secret
+        - configMapRef:
+            name: my-settings
+            optional: true
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].envFrom
+          value:
+            - secretRef:
+                name: my-secret
+            - configMapRef:
+                name: my-settings
+                optional: true
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: FOO, value: bar }
   - it: renders game and query container ports as UDP
     asserts:
       - contains:

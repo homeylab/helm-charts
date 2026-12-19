@@ -16,7 +16,23 @@ extraEnv:
   HOST_SETTINGS_Rcon__Enabled: "true"
 ```
 
-They are written to the settings files each time the container starts. `extraEnv` values are stored in plain text in the Deployment, so avoid putting passwords there. See the [upstream documentation](https://github.com/TrueOsiris/docker-vrising?tab=readme-ov-file#remarks) for details.
+They are written to the settings files each time the container starts. See the [upstream documentation](https://github.com/TrueOsiris/docker-vrising?tab=readme-ov-file#remarks) for details.
+
+`extraEnv` values are stored in plain text in the Deployment. For passwords, create a Secret and load it with `extraEnvFrom`:
+
+```bash
+kubectl create secret generic v-rising-secrets -n v-rising \
+  --from-literal=HOST_SETTINGS_Password='<password>' \
+  --from-literal=HOST_SETTINGS_Rcon__Password='<rcon-password>'
+```
+
+```yaml
+extraEnvFrom:
+  - secretRef:
+      name: v-rising-secrets
+```
+
+Keep the prefix uppercase in Secret keys, since they are passed through unchanged. Restart the pod after changing the Secret. The password is still written to `ServerHostSettings.json` on the world volume, and the game prints its host settings to the log at startup, so restrict access to both.
 
 To edit the settings files by hand instead, use `kubectl exec -it {pod-name} -- bash` or copy one in with `kubectl cp {local-file} {namespace}/{pod-name}:{container-path}`, then restart the pod.
 
@@ -135,7 +151,8 @@ _Upgrades from earlier majors are covered in the [full upgrade notes](https://gi
 | config.serverName | string | `"v-rising"` | name of server |
 | config.tz | string | `"America/New_York"` | timezone for server |
 | config.worldName | string | `"v-rising-world"` | name of world |
-| extraEnv | object | `{}` | additional environment variables as key value pairs |
+| extraEnv | object | `{}` | additional environment variables as key value pairs, stored in plain text; use `extraEnvFrom` for passwords |
+| extraEnvFrom | list | `[]` | load environment variables from existing Secrets or ConfigMaps (rendered verbatim into the container `envFrom`); `config` and `extraEnv` win on duplicate names |
 | fullnameOverride | string | `""` | override the full release name |
 | image.pullPolicy | string | `"IfNotPresent"` | image pull policy |
 | image.registry | string | `"docker.io"` | image registry |

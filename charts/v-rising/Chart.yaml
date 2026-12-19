@@ -38,6 +38,8 @@ annotations:
     - kind: changed
       description: "Update trueosiris/vrising from 3.0 to 2026-04-23-1036. Upstream now tags images by build date"
     - kind: added
+      description: "extraEnvFrom loads environment variables from existing Secrets or ConfigMaps, so passwords no longer need to be set in plain text"
+    - kind: added
       description: "Document setting game and host options through GAME_SETTINGS_* and HOST_SETTINGS_* in extraEnv, supported by the new image"
     - kind: fixed
       description: "README links to the V Rising website, replacing a Stunlock Studios page that returns HTTP 500"
