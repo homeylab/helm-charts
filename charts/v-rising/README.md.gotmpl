@@ -15,15 +15,9 @@ extraEnv:
   HOST_SETTINGS_Rcon__Enabled: "true"
 ```
 
-They are written to the settings files each time the container starts. See the [upstream documentation](https://github.com/TrueOsiris/docker-vrising?tab=readme-ov-file#remarks) for details.
+The image writes them to the settings files each time the container starts. See the [upstream documentation](https://github.com/TrueOsiris/docker-vrising?tab=readme-ov-file#remarks) for details.
 
-`extraEnv` values are stored in plain text in the Deployment. For passwords, create a Secret and load it with `extraEnvFrom`:
-
-```bash
-kubectl create secret generic v-rising-secrets -n v-rising \
-  --from-literal=HOST_SETTINGS_Password='<password>' \
-  --from-literal=HOST_SETTINGS_Rcon__Password='<rcon-password>'
-```
+Kubernetes keeps `extraEnv` values in plain text in the Deployment. For passwords, load an existing Secret with `extraEnvFrom`:
 
 ```yaml
 extraEnvFrom:
@@ -31,7 +25,22 @@ extraEnvFrom:
       name: v-rising-secrets
 ```
 
-Keep the prefix uppercase in Secret keys, since they are passed through unchanged. Restart the pod after changing the Secret. The password is still written to `ServerHostSettings.json` on the world volume, and the game prints its host settings to the log at startup, so restrict access to both.
+Example Secret, showing the expected keys. Create it however you normally manage secrets (External Secrets, Sealed Secrets, SOPS, etc.):
+
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: v-rising-secrets
+type: Opaque
+stringData:
+  HOST_SETTINGS_Password: "<server password>"
+  HOST_SETTINGS_Rcon__Password: "<rcon password>"
+```
+
+Keep the prefix uppercase in Secret keys, since the chart passes them through unchanged. Restart the pod after changing the Secret.
+
+> **Note** - a Secret only keeps the password out of your values and the Deployment. The image still writes it in plain text to `ServerHostSettings.json` on the world volume, and the game prints its host settings to the log at startup, so restrict access to both.
 
 To edit the settings files by hand instead, use `kubectl exec -it {pod-name} -- bash` or copy one in with `kubectl cp {local-file} {namespace}/{pod-name}:{container-path}`, then restart the pod.
 
