@@ -108,7 +108,7 @@ extraEnv:
   KUBECONFORM_FIRST: "1"
   KUBECONFORM_SECOND: "2"
 
-# A list, and only bookstack-file-exporter and unpoller define it.
+# A list, and only bookstack-file-exporter, unpoller and v-rising define it.
 extraEnvFrom:
   - configMapRef:
       name: kubeconform-first

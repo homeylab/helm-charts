@@ -4,11 +4,38 @@
 
 {{ template "chart.description" . }}
 
-A Helm chart to deploy a [V Rising](https://www.stunlock.com/games/v-rising/) dedicated server, based on the [TrueOsiris/docker-vrising](https://github.com/TrueOsiris/docker-vrising) image.
+A Helm chart to deploy a [V Rising](https://playvrising.com/) dedicated server, based on the [TrueOsiris/docker-vrising](https://github.com/TrueOsiris/docker-vrising) image.
 
-> **Note** - the upstream image used has limited ability to modify the server settings. Some settings are set in the image and can only be modified by editing the settings file in the persistent volume or copying one onto the volume/container.<br/><br/>
-For more information on how to change default settings, see the upstream documentation [here](https://github.com/TrueOsiris/docker-vrising?tab=readme-ov-file#remarks).<br/><br/>
-To edit the world/server setting files, you can do a `kubectl exec -it {container-name} bash` or copy directly: `kubectl cp {local-file} {namespace}/{pod-name}:{container-path}`. The pod should be restarted after manual edits are made.
+Game and host settings can be set as environment variables through `extraEnv`. Prefix options from `ServerGameSettings.json` with `GAME_SETTINGS_` and options from `ServerHostSettings.json` with `HOST_SETTINGS_`, and use a double underscore for nested keys:
+
+```yaml
+extraEnv:
+  GAME_SETTINGS_GameModeType: PvE
+  HOST_SETTINGS_MaxConnectedUsers: "20"
+  HOST_SETTINGS_Rcon__Enabled: "true"
+```
+
+The image writes them to the settings files each time the container starts. See the [upstream documentation](https://github.com/TrueOsiris/docker-vrising?tab=readme-ov-file#remarks) for details.
+
+To load values from an existing Secret or ConfigMap instead, use `extraEnvFrom`:
+
+```yaml
+extraEnvFrom:
+  - secretRef:
+      name: v-rising-secrets
+```
+
+Example only, to show the expected keys. Create the Secret however you normally manage them:
+
+```bash
+kubectl create secret generic v-rising-secrets -n v-rising \
+  --from-literal=HOST_SETTINGS_Password='<server-password>' \
+  --from-literal=HOST_SETTINGS_Rcon__Password='<rcon-password>'
+```
+
+> **Note** - the upstream image writes these settings, including passwords, in plain text to `ServerHostSettings.json`, and the game logs its host settings at startup.
+
+To edit the settings files by hand instead, use `kubectl exec -it {pod-name} -- bash` or copy one in with `kubectl cp {local-file} {namespace}/{pod-name}:{container-path}`, then restart the pod.
 
 If there is a more suitable image available, please open an issue or PR to discuss!
 
@@ -121,4 +148,4 @@ _Upgrades from earlier majors are covered in the [full upgrade notes](https://gi
 
 ## References
 * https://github.com/TrueOsiris/docker-vrising
-* https://www.stunlock.com/games/v-rising/
+* https://playvrising.com/

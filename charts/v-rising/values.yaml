@@ -122,6 +122,12 @@ config:
 
 # -- additional environment variables as key value pairs
 extraEnv: {}
+# -- load environment variables from existing Secrets or ConfigMaps (rendered verbatim into the container `envFrom`); `config` and `extraEnv` win on duplicate names
+extraEnvFrom: []
+# - secretRef:
+#     name: v-rising-secrets
+# - configMapRef:
+#     name: v-rising-settings
 
 persistence:
   steamServer:

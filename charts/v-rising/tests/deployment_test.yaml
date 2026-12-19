@@ -8,7 +8,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: docker.io/trueosiris/vrising:3.0
+          value: docker.io/trueosiris/vrising:2026-04-23-1036
   - it: uses an overridden image tag when set
     set:
       image.tag: "3.0.1"
@@ -69,6 +69,32 @@ tests:
       extraEnv:
         FOO: bar
     asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: FOO, value: bar }
+  - it: omits envFrom by default
+    asserts:
+      - exists: { path: "spec.template.spec.containers[0].env" }
+      - notExists: { path: "spec.template.spec.containers[0].envFrom" }
+  - it: renders extraEnvFrom verbatim alongside extraEnv
+    set:
+      extraEnv:
+        FOO: bar
+      extraEnvFrom:
+        - secretRef:
+            name: my-secret
+        - configMapRef:
+            name: my-settings
+            optional: true
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].envFrom
+          value:
+            - secretRef:
+                name: my-secret
+            - configMapRef:
+                name: my-settings
+                optional: true
       - contains:
           path: spec.template.spec.containers[0].env
           content: { name: FOO, value: bar }
