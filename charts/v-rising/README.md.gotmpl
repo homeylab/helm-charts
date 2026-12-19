@@ -25,22 +25,15 @@ extraEnvFrom:
       name: v-rising-secrets
 ```
 
-Example Secret, showing the expected keys. Create it however you normally manage secrets (External Secrets, Sealed Secrets, SOPS, etc.):
+Example only, to show the expected keys. Create the Secret however you normally manage them:
 
-```yaml
-apiVersion: v1
-kind: Secret
-metadata:
-  name: v-rising-secrets
-type: Opaque
-stringData:
-  HOST_SETTINGS_Password: "<server password>"
-  HOST_SETTINGS_Rcon__Password: "<rcon password>"
+```bash
+kubectl create secret generic v-rising-secrets -n v-rising \
+  --from-literal=HOST_SETTINGS_Password='<server-password>' \
+  --from-literal=HOST_SETTINGS_Rcon__Password='<rcon-password>'
 ```
 
-Keep the prefix uppercase in Secret keys, since the chart passes them through unchanged. Restart the pod after changing the Secret.
-
-> **Note** - a Secret only keeps the password out of your values and the Deployment. The image still writes it in plain text to `ServerHostSettings.json` on the world volume, and the game prints its host settings to the log at startup, so restrict access to both.
+Keep the prefix uppercase in Secret keys, and restart the pod after changing the Secret. The image still writes passwords in plain text to `ServerHostSettings.json` on the world volume, and the game prints its host settings to the log at startup.
 
 To edit the settings files by hand instead, use `kubectl exec -it {pod-name} -- bash` or copy one in with `kubectl cp {local-file} {namespace}/{pod-name}:{container-path}`, then restart the pod.
 
