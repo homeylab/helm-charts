@@ -18,11 +18,12 @@ maintainers:
     url: https://github.com/homeylab
 
 # This is the chart version. SemVer: https://semver.org/
-version: 1.2.1
+version: 1.3.0
 
-# Application version (upstream image tag). Not SemVer-bound.
-# renovate: datasource=docker depName=trueosiris/vrising versioning=regex:^(?<major>\d+)\.(?<minor>\d+)(\.(?<patch>\d+))?$
-appVersion: "3.0"
+# Application version (upstream image tag). Not SemVer-bound. Upstream tags are build
+# dates (YYYY-MM-DD-HHMM), mapped to major-minor-patch-build for Renovate.
+# renovate: datasource=docker depName=trueosiris/vrising versioning=regex:^(?<major>\d{4})-(?<minor>\d{2})-(?<patch>\d{2})-(?<build>\d{4})$
+appVersion: "2026-04-23-1036"
 
 # Minimum supported Kubernetes version. The -0 suffix matches managed distros'
 # prerelease-style versions (e.g. v1.28.3-gke.x).
@@ -34,5 +35,9 @@ annotations:
     - name: Chart Source
       url: https://github.com/homeylab/helm-charts/tree/main/charts/v-rising
   artifacthub.io/changes: |
+    - kind: changed
+      description: "Update trueosiris/vrising from 3.0 to 2026-04-23-1036. Upstream now tags images by build date"
+    - kind: added
+      description: "Document setting game and host options through GAME_SETTINGS_* and HOST_SETTINGS_* in extraEnv, supported by the new image"
     - kind: fixed
       description: "README links to the V Rising website, replacing a Stunlock Studios page that returns HTTP 500"
