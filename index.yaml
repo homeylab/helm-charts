@@ -3051,6 +3051,45 @@ entries:
   v-rising:
   - annotations:
       artifacthub.io/changes: |
+        - kind: changed
+          description: "Update trueosiris/vrising from 3.0 to 2026-04-23-1036. Upstream now tags images by build date"
+        - kind: added
+          description: "extraEnvFrom loads environment variables from existing Secrets or ConfigMaps, so passwords no longer need to be set in plain text"
+        - kind: added
+          description: "Document setting game and host options through GAME_SETTINGS_* and HOST_SETTINGS_* in extraEnv, supported by the new image"
+        - kind: fixed
+          description: "README links to the V Rising website, replacing a Stunlock Studios page that returns HTTP 500"
+      artifacthub.io/license: MIT
+      artifacthub.io/links: |
+        - name: Chart Source
+          url: https://github.com/homeylab/helm-charts/tree/main/charts/v-rising
+    apiVersion: v2
+    appVersion: 2026-04-23-1036
+    created: "2026-12-19T03:51:20.884448852Z"
+    description: A Helm chart to deploy TrueOsiris/docker-vrising image for v-rising
+      server
+    digest: 03bd26da77f784307893c53fadf897619e50b83ac280ec7fe4489c38b39ff21a
+    home: https://github.com/homeylab/helm-charts
+    keywords:
+    - v-rising
+    - vrising
+    - game-server
+    - gaming
+    - dedicated-server
+    kubeVersion: '>=1.19.0-0'
+    maintainers:
+    - name: homeylab
+      url: https://github.com/homeylab
+    name: v-rising
+    sources:
+    - https://github.com/homeylab/helm-charts
+    - https://github.com/TrueOsiris/docker-vrising
+    type: application
+    urls:
+    - https://github.com/homeylab/helm-charts/releases/download/v-rising-1.3.0/v-rising-1.3.0.tgz
+    version: 1.3.0
+  - annotations:
+      artifacthub.io/changes: |
         - kind: fixed
           description: "service.server.annotations and service.rcon.annotations are now applied to their Services. Both were documented but consumed by no template, so setting them did nothing"
         - kind: changed
@@ -3285,4 +3324,4 @@ entries:
     urls:
     - https://github.com/homeylab/helm-charts/releases/download/v-rising-0.0.1/v-rising-0.0.1.tgz
     version: 0.0.1
-generated: "2026-08-19T02:57:00.252048728Z"
+generated: "2026-12-19T03:51:20.88463571Z"
