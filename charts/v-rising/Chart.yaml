@@ -18,7 +18,7 @@ maintainers:
     url: https://github.com/homeylab
 
 # This is the chart version. SemVer: https://semver.org/
-version: 1.2.0
+version: 1.2.1
 
 # Application version (upstream image tag). Not SemVer-bound.
 # renovate: datasource=docker depName=trueosiris/vrising versioning=regex:^(?<major>\d+)\.(?<minor>\d+)(\.(?<patch>\d+))?$
@@ -35,6 +35,4 @@ annotations:
       url: https://github.com/homeylab/helm-charts/tree/main/charts/v-rising
   artifacthub.io/changes: |
     - kind: fixed
-      description: "service.server.annotations and service.rcon.annotations are now applied to their Services. Both were documented but consumed by no template, so setting them did nothing"
-    - kind: changed
-      description: "the RCON Service name now fails the render when a long release name would push it past the Kubernetes 63-character limit, instead of emitting a name the API server rejects at install. Names that render today are unchanged"
+      description: "README links to the V Rising website, replacing a Stunlock Studios page that returns HTTP 500"
