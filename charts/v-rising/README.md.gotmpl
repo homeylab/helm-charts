@@ -17,7 +17,7 @@ extraEnv:
 
 The image writes them to the settings files each time the container starts. See the [upstream documentation](https://github.com/TrueOsiris/docker-vrising?tab=readme-ov-file#remarks) for details.
 
-Kubernetes keeps `extraEnv` values in plain text in the Deployment. For passwords, load an existing Secret with `extraEnvFrom`:
+To load values from an existing Secret or ConfigMap instead, use `extraEnvFrom`:
 
 ```yaml
 extraEnvFrom:

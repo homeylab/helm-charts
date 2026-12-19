@@ -18,7 +18,7 @@ extraEnv:
 
 The image writes them to the settings files each time the container starts. See the [upstream documentation](https://github.com/TrueOsiris/docker-vrising?tab=readme-ov-file#remarks) for details.
 
-Kubernetes keeps `extraEnv` values in plain text in the Deployment. For passwords, load an existing Secret with `extraEnvFrom`:
+To load values from an existing Secret or ConfigMap instead, use `extraEnvFrom`:
 
 ```yaml
 extraEnvFrom:
@@ -153,7 +153,7 @@ _Upgrades from earlier majors are covered in the [full upgrade notes](https://gi
 | config.serverName | string | `"v-rising"` | name of server |
 | config.tz | string | `"America/New_York"` | timezone for server |
 | config.worldName | string | `"v-rising-world"` | name of world |
-| extraEnv | object | `{}` | additional environment variables as key value pairs, stored in plain text; use `extraEnvFrom` for passwords |
+| extraEnv | object | `{}` | additional environment variables as key value pairs |
 | extraEnvFrom | list | `[]` | load environment variables from existing Secrets or ConfigMaps (rendered verbatim into the container `envFrom`); `config` and `extraEnv` win on duplicate names |
 | fullnameOverride | string | `""` | override the full release name |
 | image.pullPolicy | string | `"IfNotPresent"` | image pull policy |

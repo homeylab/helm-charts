@@ -120,7 +120,7 @@ config:
   # -- optionally pin the V Rising server version, e.g. `legacy-1.1.x-pc`; leave empty to auto-update to the latest build on boot. Unset/empty values in this block are omitted from the container env rather than rendered as an empty string
   branch: ""
 
-# -- additional environment variables as key value pairs, stored in plain text; use `extraEnvFrom` for passwords
+# -- additional environment variables as key value pairs
 extraEnv: {}
 # -- load environment variables from existing Secrets or ConfigMaps (rendered verbatim into the container `envFrom`); `config` and `extraEnv` win on duplicate names
 extraEnvFrom: []
