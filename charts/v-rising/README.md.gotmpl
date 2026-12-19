@@ -33,7 +33,7 @@ kubectl create secret generic v-rising-secrets -n v-rising \
   --from-literal=HOST_SETTINGS_Rcon__Password='<rcon-password>'
 ```
 
-Keep the prefix uppercase in Secret keys, and restart the pod after changing the Secret. The image still writes passwords in plain text to `ServerHostSettings.json` on the world volume, and the game prints its host settings to the log at startup.
+> **Note** - the upstream image writes these settings, including passwords, in plain text to `ServerHostSettings.json`, and the game logs its host settings at startup.
 
 To edit the settings files by hand instead, use `kubectl exec -it {pod-name} -- bash` or copy one in with `kubectl cp {local-file} {namespace}/{pod-name}:{container-path}`, then restart the pod.
 
