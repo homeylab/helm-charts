@@ -38,3 +38,5 @@ annotations:
   artifacthub.io/changes: |
     - kind: security
       description: "exporter updated to 3.0.1, which stops sending the BookStack API token and http_config.additional_headers to other hosts that serve images, such as S3 or a CDN. If you export images from another host, replace the token after upgrading"
+    - kind: security
+      description: "exporter 3.0.1 also updates apprise, certifi, oauthlib, soupsieve and urllib3 to versions with security fixes"
