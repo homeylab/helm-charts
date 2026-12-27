@@ -2536,6 +2536,44 @@ entries:
   tdarr-exporter:
   - annotations:
       artifacthub.io/changes: |
+        - kind: removed
+          description: "exporter updated to 3.1.0, which removes the tdarr_scrape_duration_seconds metric. Use Prometheus's built-in scrape_duration_seconds instead"
+        - kind: changed
+          description: "tdarr_exporter_build_info now has a tdarr_instance label"
+        - kind: changed
+          description: "an invalid Tdarr URL, metrics port or metrics path now stops the exporter at startup instead of failing later"
+        - kind: fixed
+          description: "the exporter now reads whole numbers that Tdarr sends as decimals, such as 847.0"
+      artifacthub.io/license: MIT
+      artifacthub.io/links: |
+        - name: Chart Source
+          url: https://github.com/homeylab/helm-charts/tree/main/charts/tdarr-exporter
+    apiVersion: v2
+    appVersion: 3.1.0
+    created: "2026-12-27T09:52:32.751741078Z"
+    description: A Helm chart to export Prometheus metrics for Tdarr.
+    digest: 174c95d9e59d3ad86ba5b2de41ec2d6515201477982977122eeace181b5db795
+    home: https://github.com/homeylab/tdarr-exporter
+    keywords:
+    - tdarr
+    - transcode
+    - prometheus
+    - exporter
+    - metrics
+    kubeVersion: '>=1.19.0-0'
+    maintainers:
+    - name: homeylab
+      url: https://github.com/homeylab
+    name: tdarr-exporter
+    sources:
+    - https://github.com/homeylab/tdarr-exporter
+    - https://github.com/homeylab/helm-charts
+    type: application
+    urls:
+    - https://github.com/homeylab/helm-charts/releases/download/tdarr-exporter-2.3.0/tdarr-exporter-2.3.0.tgz
+    version: 2.3.0
+  - annotations:
+      artifacthub.io/changes: |
         - kind: security
           description: "serviceAccount.automount false now also sets automountServiceAccountToken on the pod spec, so it applies with an external ServiceAccount. Default rendering unchanged"
         - kind: fixed
@@ -3403,4 +3441,4 @@ entries:
     urls:
     - https://github.com/homeylab/helm-charts/releases/download/v-rising-0.0.1/v-rising-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-27T06:37:57.080213317Z"
+generated: "2026-12-27T09:52:32.752075011Z"
