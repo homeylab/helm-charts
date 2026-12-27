@@ -18,11 +18,11 @@ maintainers:
     url: https://github.com/homeylab
 
 # This is the chart version. SemVer: https://semver.org/
-version: 1.2.1
+version: 1.2.2
 
 # Application version (upstream image tag). Not SemVer-bound.
 # renovate: datasource=docker depName=homeylab/bookstack-file-exporter
-appVersion: "3.0.1"
+appVersion: "3.0.2"
 
 # Minimum supported Kubernetes version. The -0 suffix matches managed distros'
 # prerelease-style versions (e.g. v1.28.3-gke.x).
@@ -37,6 +37,6 @@ annotations:
       url: https://github.com/homeylab/helm-charts/tree/main/charts/bookstack-file-exporter
   artifacthub.io/changes: |
     - kind: security
-      description: "exporter updated to 3.0.1, which stops sending the BookStack API token and http_config.additional_headers to other hosts that serve images, such as S3 or a CDN. If you export images from another host, replace the token after upgrading"
+      description: "exporter updated to 3.0.2. Its image now runs Python 3.14.11, which fixes critical and high severity vulnerabilities in 3.14.5, and is based on Debian 13 (trixie) instead of Debian 12 (bookworm)"
     - kind: security
-      description: "exporter 3.0.1 also updates apprise, certifi, oauthlib, soupsieve and urllib3 to versions with security fixes"
+      description: "exporter 3.0.2 also updates soupsieve and uv to versions with security fixes"
