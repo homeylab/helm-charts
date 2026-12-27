@@ -3,6 +3,11 @@
 Every version's upgrade and migration notes for the `bookstack-file-exporter` chart, newest first. The [chart README](https://github.com/homeylab/helm-charts/blob/main/charts/bookstack-file-exporter/README.md)
 flags the breaking ones in the **current** major; earlier majors are covered only here.
 
+## From 1.2.0 to 1.2.1
+**Only if `config.assets.export_images` is `true` and BookStack serves images from another host, such as S3 or a CDN.**
+
+Earlier exporter versions sent the BookStack API token and any `config.http_config.additional_headers` to that host. After upgrading, replace the token and any secrets in those headers. See the [security advisory](https://github.com/homeylab/bookstack-file-exporter/security/advisories/GHSA-p7r2-cjmm-48m3).
+
 ## From 1.0.2 to 1.0.3
 **Only if you set `persistence.existingClaim`.**
 
