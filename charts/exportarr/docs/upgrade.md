@@ -3,6 +3,11 @@
 Every version's upgrade and migration notes for the `exportarr` chart, newest first. The [chart README](https://github.com/homeylab/helm-charts/blob/main/charts/exportarr/README.md)
 flags the breaking ones in the **current** major; earlier majors are covered only here.
 
+## From 4.4.0 to 4.5.0
+**Only if `tdarr-exporter.enabled` is `true`.**
+
+Optional `tdarr-exporter` subchart bumped `2.2.0` -> `2.3.0` (exporter `3.0.0` -> `3.1.0`). The exporter no longer has the `tdarr_scrape_duration_seconds` metric (breaking), and invalid settings now stop it at startup. See the subchart's [upgrade notes](https://github.com/homeylab/helm-charts/blob/main/charts/tdarr-exporter/docs/upgrade.md#from-220-to-230).
+
 ## From 3.1.X to 4.0.0
 This release standardizes the image schema and the `helm test` values to match the other charts in this repo, and implements the previously-inert `prometheusRule` block. Only the value renames are breaking — if you never overrode the image or test-image values, the defaults are unchanged and no action is needed.
 
