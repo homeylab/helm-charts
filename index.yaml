@@ -1004,6 +1004,41 @@ entries:
   - annotations:
       artifacthub.io/changes: |
         - kind: security
+          description: "exporter updated to 3.0.2. Its image now runs Python 3.14.11, which fixes critical and high severity vulnerabilities in 3.14.5, and is based on Debian 13 (trixie) instead of Debian 12 (bookworm)"
+        - kind: security
+          description: "exporter 3.0.2 also updates soupsieve and uv to versions with security fixes"
+      artifacthub.io/license: MIT
+      artifacthub.io/links: |
+        - name: Chart Source
+          url: https://github.com/homeylab/helm-charts/tree/main/charts/bookstack-file-exporter
+    apiVersion: v2
+    appVersion: 3.0.2
+    created: "2026-12-27T21:21:09.565151784Z"
+    description: A Helm chart to run scheduled exports/backups of a BookStack instance's
+      pages, images, and attachments.
+    digest: 23f1f6f2c80fb158305f23a1f76e6096cbf533a8e95a8960dcb562b4325fb2ba
+    home: https://github.com/homeylab/helm-charts
+    keywords:
+    - bookstack
+    - backup
+    - export
+    - wiki
+    - documentation
+    kubeVersion: '>=1.21.0-0'
+    maintainers:
+    - name: homeylab
+      url: https://github.com/homeylab
+    name: bookstack-file-exporter
+    sources:
+    - https://github.com/homeylab/helm-charts
+    - https://github.com/homeylab/bookstack-file-exporter
+    type: application
+    urls:
+    - https://github.com/homeylab/helm-charts/releases/download/bookstack-file-exporter-1.2.2/bookstack-file-exporter-1.2.2.tgz
+    version: 1.2.2
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: security
           description: "exporter updated to 3.0.1, which stops sending the BookStack API token and http_config.additional_headers to other hosts that serve images, such as S3 or a CDN. If you export images from another host, replace the token after upgrading"
         - kind: security
           description: "exporter 3.0.1 also updates apprise, certifi, oauthlib, soupsieve and urllib3 to versions with security fixes"
@@ -3485,4 +3520,4 @@ entries:
     urls:
     - https://github.com/homeylab/helm-charts/releases/download/v-rising-0.0.1/v-rising-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-27T09:56:59.298399232Z"
+generated: "2026-12-27T21:21:09.565322658Z"
