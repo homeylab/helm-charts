@@ -8,6 +8,7 @@ Helm charts for apps that either have no existing chart or whose chart has grown
 - [Recommendations](#recommendations)
 - [Tested on](#tested-on)
 - [Contributing](#contributing)
+- [AI assistance](#ai-assistance)
 
 ## Install
 
@@ -69,3 +70,7 @@ helm install -f my-values.yaml unpoller homeylab/unpoller -n unpoller --create-n
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the toolchain, chart layout, testing layers and release pipeline. In short: `task verify APP=<chart>` before every commit, and bump the chart `version` or the release is skipped.
+
+## AI assistance
+
+This project is developed with help from AI coding tools. Human input and review are still required: a maintainer sets the direction, makes the design decisions, and reviews changes before they are merged.
