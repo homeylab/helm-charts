@@ -13,6 +13,8 @@ cache="$root/.cache/kubeconform"
 # CRD schemas, via kubeconform's own documented catalog invocation. This and the
 # `default` location are both remote and unpinned — the gate has always needed
 # the network. Schemas cache with no expiry; `rm -rf .cache/` forces a refetch.
+# Don't pin the catalog to a tag: the newest is from July 2023, while `main` is
+# still updated.
 catalog='https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
 
 render() { helm template "$name" "$chart" --kube-version "$k8s" "$@"; }
