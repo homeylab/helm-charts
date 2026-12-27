@@ -8,7 +8,9 @@ kube_config
 .idea
 .DS_Store
 
-.claude/
+# Local agent settings stay out; shared skills can be committed
+.claude/*
+!.claude/skills
 
 # Locally packaged charts (task pkg / pkg-with-dep)
 /*.tgz

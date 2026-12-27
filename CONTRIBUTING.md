@@ -10,6 +10,7 @@ A monorepo of independent Helm charts under `charts/<chart>/`, each wrapping one
 - [Testing layers](#testing-layers)
 - [Contribution workflow](#contribution-workflow)
 - [Commit and PR conventions](#commit-and-pr-conventions)
+- [Using AI tools](#using-ai-tools)
 - [Continuous integration](#continuous-integration)
 - [Versioning and release](#versioning-and-release)
 - [Gotchas](#gotchas)
@@ -43,12 +44,14 @@ Every task takes the target chart as `APP=<chart>`, e.g. `task verify APP=bookst
 | `task lint APP=<chart>` | `helm lint` |
 | `task kubeconform APP=<chart>` | `scripts/ci/kubeconform.sh` — rendered manifests against k8s + CRD schemas (k8s `1.30.0`, override with `K8S_VERSION=`) |
 | `task unittest APP=<chart>` | `helm unittest` |
-| **`task verify APP=<chart>`** | **`lint` + `kubeconform` + `unittest`** — the local mirror of the cluster-free CI gate. Run before every commit. |
+| **`task verify APP=<chart>`** | **`lint` + `kubeconform` + `unittest`** — run before every commit. CI [checks more](#continuous-integration). |
 | `task template APP=<chart>` | `helm template … --debug` |
 | `task docs APP=<chart>` | regenerate `README.md` via helm-docs |
 | `task docs-drift` | fail if any generated `README.md` is stale — repo-wide, no `APP=`, never edits the tree |
 | `task check-links` | markdown anchors and cross-file links — repo-wide, no `APP=` |
 | `task actionlint` | `actionlint` over `.github/workflows/` — repo-wide, no `APP=` |
+
+`bookstack` and `exportarr` have subcharts, which are gitignored. Run `task update-dep APP=<chart>` once in a fresh clone or worktree, or `task verify` fails on missing dependencies.
 
 ### Local cluster
 
@@ -131,7 +134,7 @@ Most charts ship `templates/tests/test-connection.yaml` — a Pod annotated `hel
 2. **Change** `charts/<chart>/`; update the `# --` comments if you touched `values.yaml`.
 3. **Regenerate docs** if `values.yaml`, `Chart.yaml` or `README.md.gotmpl` changed: `task docs APP=<chart>`.
 4. **Bump the chart `version`** in `Chart.yaml` — without it the release is silently skipped.
-5. **Run the gate**: `task verify APP=<chart>`.
+5. **Run the checks**: `task verify APP=<chart>`, then `task docs-drift` and `task check-links`.
 6. **Optionally** `task test APP=<chart>` (kind) and/or `task deploy-local APP=<chart>` for behavior the static gate can't prove. Clean up after.
 7. **Open a PR** against `main`. CI blocks merge until it passes.
 
@@ -140,11 +143,17 @@ Most charts ship `templates/tests/test-connection.yaml` — a Pod annotated `hel
 - **Commits** follow [Conventional Commits](https://www.conventionalcommits.org/): `feat` (MINOR), `fix` (PATCH), plus `refactor`, `chore`, `ci`, `docs`, `test`. Append `!` for breaking changes (`feat(pihole-exporter)!: …`). Scope to a single chart where possible.
 - **PR descriptions** state what changed (facts), why, and a test plan — the `task verify` result, any live-test output. Call out breaking changes explicitly.
 
+## Using AI tools
+
+AI-assisted contributions are welcome, but human review is still required. Please read, understand and test your changes before opening a pull request, and be ready to explain them. A maintainer reviews every pull request before it is merged.
+
+Guidance for coding agents is in `AGENTS.md`.
+
 ## Continuous integration
 
 Three workflows run on a PR to `main`.
 
-**[`ci.yml`](.github/workflows/ci.yml)** — `ct` over each chart changed vs `main`, so the gate scales with your diff. [`.github/ct/ct.yaml`](.github/ct/ct.yaml) is the source of truth, mirrored locally by `task verify`.
+**[`ci.yml`](.github/workflows/ci.yml)** — `ct` over each chart changed vs `main`, so the gate scales with your diff. [`.github/ct/ct.yaml`](.github/ct/ct.yaml) is the source of truth. `task verify` covers only part of it: `helm lint`, `helm unittest` and `kubeconform`.
 
 1. **`ct lint`** — `helm lint` + yamllint + yamale schema + **`--check-version-increment`**, which fails unless `Chart.yaml` `version` exceeds `main`'s.
 2. **`helm unittest` + `kubeconform`** via `additional-commands`.
@@ -152,7 +161,7 @@ Three workflows run on a PR to `main`.
 
 Its **`Lint and unit-test changed charts`** check is required via branch protection.
 
-**[`ci-tooling.yml`](.github/workflows/ci-tooling.yml)** — `helm unittest` + `scripts/ci/kubeconform.sh` against **every** chart; no `ct`, no kind, a handful of seconds. It exists because `ct` only looks under `chart-dirs: [charts]`: a PR that edits `scripts/ci/**` or `.github/ct/**` changes no chart, so every step above skips and `ct lint` exits 0 on zero work. The same blind spot covers the helmignored chart-side inputs `charts/*/ci/kubeconform-overlay.yaml` and `charts/*/tests/**`.
+**[`ci-tooling.yml`](.github/workflows/ci-tooling.yml)** — `helm unittest` + `scripts/ci/kubeconform.sh` against **every** chart, plus the README drift and link checks (`task docs-drift`, `task check-links`); no `ct`, no kind, a handful of seconds. It exists because `ct` only looks under `chart-dirs: [charts]`: a PR that edits `scripts/ci/**` or `.github/ct/**` changes no chart, so every step above skips and `ct lint` exits 0 on zero work. The same blind spot covers the helmignored chart-side inputs `charts/*/ci/kubeconform-overlay.yaml` and `charts/*/tests/**`.
 
 **[`actionlint.yml`](.github/workflows/actionlint.yml)** — type-checks the workflows, so a typo'd `uses:`, undefined context property or bad `if:` fails here instead of during a release. Mirrored by `task actionlint`; install `shellcheck` alongside actionlint, since it is picked up automatically to lint `run:` blocks and CI's image bundles it.
 
