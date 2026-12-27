@@ -959,6 +959,41 @@ entries:
   bookstack-file-exporter:
   - annotations:
       artifacthub.io/changes: |
+        - kind: security
+          description: "exporter updated to 3.0.1, which stops sending the BookStack API token and http_config.additional_headers to other hosts that serve images, such as S3 or a CDN. If you export images from another host, replace the token after upgrading"
+        - kind: security
+          description: "exporter 3.0.1 also updates apprise, certifi, oauthlib, soupsieve and urllib3 to versions with security fixes"
+      artifacthub.io/license: MIT
+      artifacthub.io/links: |
+        - name: Chart Source
+          url: https://github.com/homeylab/helm-charts/tree/main/charts/bookstack-file-exporter
+    apiVersion: v2
+    appVersion: 3.0.1
+    created: "2026-12-27T06:25:14.672822853Z"
+    description: A Helm chart to run scheduled exports/backups of a BookStack instance's
+      pages, images, and attachments.
+    digest: 6682ae7da669d13dac2013e330857fa75750652e6cc6a996167e267266ccd1ed
+    home: https://github.com/homeylab/helm-charts
+    keywords:
+    - bookstack
+    - backup
+    - export
+    - wiki
+    - documentation
+    kubeVersion: '>=1.21.0-0'
+    maintainers:
+    - name: homeylab
+      url: https://github.com/homeylab
+    name: bookstack-file-exporter
+    sources:
+    - https://github.com/homeylab/helm-charts
+    - https://github.com/homeylab/bookstack-file-exporter
+    type: application
+    urls:
+    - https://github.com/homeylab/helm-charts/releases/download/bookstack-file-exporter-1.2.1/bookstack-file-exporter-1.2.1.tgz
+    version: 1.2.1
+  - annotations:
+      artifacthub.io/changes: |
         - kind: added
           description: "livenessProbe and readinessProbe are now values passthroughs, and the health port is a named container port. Set a probe to null to drop it; the Deployment-mode + config.health_port gate is unchanged"
         - kind: changed
@@ -3324,4 +3359,4 @@ entries:
     urls:
     - https://github.com/homeylab/helm-charts/releases/download/v-rising-0.0.1/v-rising-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-19T03:51:20.88463571Z"
+generated: "2026-12-27T06:25:14.673098237Z"
