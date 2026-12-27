@@ -3,6 +3,15 @@
 Every version's upgrade and migration notes for the `tdarr-exporter` chart, newest first. The [chart README](https://github.com/homeylab/helm-charts/blob/main/charts/tdarr-exporter/README.md)
 flags the breaking ones in the **current** major; earlier majors are covered only here.
 
+## From 2.2.0 to 2.3.0
+Exporter upgraded to `3.1.0` (`appVersion` `3.0.0` -> `3.1.0`). No chart configuration changes.
+
+- **`tdarr_scrape_duration_seconds` is removed (breaking).** Change any dashboards and alerts that use it to Prometheus's built-in `scrape_duration_seconds`, or reimport the [Grafana dashboard](https://grafana.com/grafana/dashboards/20388-tdarr/).
+- **`tdarr_exporter_build_info` has a new `tdarr_instance` label.** Check any queries that match or join on its exact labels.
+- **Invalid settings now stop the exporter at startup.** Check `settings.config.url`, `settings.prometheus.port` and `settings.prometheus.path` if the pod does not start. For example, the path can't end with `/`.
+
+See the [upstream v3.1.0 release notes](https://github.com/homeylab/tdarr-exporter/releases/tag/v3.1.0) for the full list.
+
 ## From 1.X.X to 2.0.0
 This version hardens the chart and standardizes its schema to match the other homeylab exporter charts, and moves `appVersion` to the current upstream image. The image repository is unchanged (still `homeylab/tdarr-exporter`).
 
