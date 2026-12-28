@@ -2659,6 +2659,38 @@ entries:
   tdarr-exporter:
   - annotations:
       artifacthub.io/changes: |
+        - kind: changed
+          description: "exporter updated to 3.1.1, which is built with Go 1.27.5 and newer libraries. Metrics and settings are unchanged"
+      artifacthub.io/license: MIT
+      artifacthub.io/links: |
+        - name: Chart Source
+          url: https://github.com/homeylab/helm-charts/tree/main/charts/tdarr-exporter
+    apiVersion: v2
+    appVersion: 3.1.1
+    created: "2026-12-28T09:00:51.527899367Z"
+    description: A Helm chart to export Prometheus metrics for Tdarr.
+    digest: 0ff991ad97e39e1a79fb4bc490c167c25bab60e5ed8570d83be5d91c5b20f314
+    home: https://github.com/homeylab/tdarr-exporter
+    keywords:
+    - tdarr
+    - transcode
+    - prometheus
+    - exporter
+    - metrics
+    kubeVersion: '>=1.19.0-0'
+    maintainers:
+    - name: homeylab
+      url: https://github.com/homeylab
+    name: tdarr-exporter
+    sources:
+    - https://github.com/homeylab/tdarr-exporter
+    - https://github.com/homeylab/helm-charts
+    type: application
+    urls:
+    - https://github.com/homeylab/helm-charts/releases/download/tdarr-exporter-2.3.1/tdarr-exporter-2.3.1.tgz
+    version: 2.3.1
+  - annotations:
+      artifacthub.io/changes: |
         - kind: removed
           description: "exporter updated to 3.1.0, which removes the tdarr_scrape_duration_seconds metric. Use Prometheus's built-in scrape_duration_seconds instead"
         - kind: changed
@@ -3564,4 +3596,4 @@ entries:
     urls:
     - https://github.com/homeylab/helm-charts/releases/download/v-rising-0.0.1/v-rising-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-27T21:27:37.633869244Z"
+generated: "2026-12-28T09:00:51.528168266Z"
