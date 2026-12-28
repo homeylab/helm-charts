@@ -1375,6 +1375,50 @@ entries:
   - annotations:
       artifacthub.io/changes: |
         - kind: changed
+          description: "optional tdarr-exporter subchart updated to 2.3.1 (exporter 3.1.1), which is built with Go 1.27.5 and newer libraries. Only affects installs with tdarr-exporter.enabled"
+      artifacthub.io/images: |
+        - name: exportarr
+          image: ghcr.io/onedr0p/exportarr:v2.3.0
+      artifacthub.io/license: MIT
+      artifacthub.io/links: |
+        - name: Chart Source
+          url: https://github.com/homeylab/helm-charts/tree/main/charts/exportarr
+    apiVersion: v2
+    appVersion: v2.3.0
+    created: "2026-12-28T09:11:11.585692085Z"
+    dependencies:
+    - condition: qbittorrent-exporter.enabled
+      name: qbittorrent-exporter
+      repository: oci://registry-1.docker.io/homeylabcharts
+      version: 1.2.0
+    - condition: tdarr-exporter.enabled
+      name: tdarr-exporter
+      repository: oci://registry-1.docker.io/homeylabcharts
+      version: 2.3.1
+    description: A Helm Chart to export Prometheus metrics for Arr applications.
+    digest: efa9bdd1242ce9e9a3abf8761a7eb12653950da2af48293d0d3407ec8c8d6acc
+    home: https://github.com/onedr0p/exportarr
+    keywords:
+    - exportarr
+    - arr
+    - prometheus
+    - exporter
+    - metrics
+    kubeVersion: '>=1.19.0-0'
+    maintainers:
+    - name: homeylab
+      url: https://github.com/homeylab
+    name: exportarr
+    sources:
+    - https://github.com/onedr0p/exportarr
+    - https://github.com/homeylab/helm-charts
+    type: application
+    urls:
+    - https://github.com/homeylab/helm-charts/releases/download/exportarr-4.5.1/exportarr-4.5.1.tgz
+    version: 4.5.1
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: changed
           description: "optional tdarr-exporter subchart updated to 2.3.0 (exporter 3.1.0), which removes the tdarr_scrape_duration_seconds metric. Only affects installs with tdarr-exporter.enabled"
       artifacthub.io/images: |
         - name: exportarr
@@ -3596,4 +3640,4 @@ entries:
     urls:
     - https://github.com/homeylab/helm-charts/releases/download/v-rising-0.0.1/v-rising-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-28T09:00:51.528168266Z"
+generated: "2026-12-28T09:11:11.586053869Z"
