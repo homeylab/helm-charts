@@ -18,7 +18,7 @@ maintainers:
     url: https://github.com/homeylab
 
 # This is the chart version. SemVer: https://semver.org/
-version: 4.5.0
+version: 4.5.1
 
 # Application version (upstream image tag). Not SemVer-bound.
 # renovate: datasource=docker depName=ghcr.io/onedr0p/exportarr
@@ -36,7 +36,7 @@ dependencies:
   condition: qbittorrent-exporter.enabled
   repository: "oci://registry-1.docker.io/homeylabcharts"
 - name: tdarr-exporter
-  version: "2.3.0"
+  version: "2.3.1"
   condition: tdarr-exporter.enabled
   repository: "oci://registry-1.docker.io/homeylabcharts"
 
@@ -50,4 +50,4 @@ annotations:
       image: ghcr.io/onedr0p/exportarr:v2.3.0
   artifacthub.io/changes: |
     - kind: changed
-      description: "optional tdarr-exporter subchart updated to 2.3.0 (exporter 3.1.0), which removes the tdarr_scrape_duration_seconds metric. Only affects installs with tdarr-exporter.enabled"
+      description: "optional tdarr-exporter subchart updated to 2.3.1 (exporter 3.1.1), which is built with Go 1.27.5 and newer libraries. Only affects installs with tdarr-exporter.enabled"
