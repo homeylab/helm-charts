@@ -45,7 +45,7 @@ jobs:
       REPORT_TITLE: Broken links found in the docs
     steps:
       - name: Checkout
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -120,7 +120,7 @@ jobs:
       # lookup's output passes straight through, no conditional needed.
       - name: Open or update the issue
         if: steps.lychee.outputs.exit != '0'
-        uses: peter-evans/create-issue-from-file@fca9117c27cdc29c6c4db3b86c48e4115a786710 # v6.0.0
+        uses: peter-evans/create-issue-from-file@317443de07254248210a7c9e4ecd6633ed4822fa # v6.1.0
         with:
           issue-number: ${{ steps.existing.outputs.number }}
           title: ${{ env.REPORT_TITLE }}
