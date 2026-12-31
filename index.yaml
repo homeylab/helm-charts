@@ -3,6 +3,48 @@ entries:
   bookstack:
   - annotations:
       artifacthub.io/changes: |
+        - kind: changed
+          description: "the README is regenerated with helm-docs 1.16.1. No templates or values changed"
+      artifacthub.io/license: MIT
+      artifacthub.io/links: |
+        - name: Chart Source
+          url: https://github.com/homeylab/helm-charts/tree/main/charts/bookstack
+    apiVersion: v2
+    appVersion: version-v26.05.2
+    created: "2026-12-31T12:06:13.327247843Z"
+    dependencies:
+    - condition: mariadb.enabled
+      name: mariadb
+      repository: oci://registry-1.docker.io/cloudpirates
+      version: 0.16.5
+    - condition: bookstack-file-exporter.enabled
+      name: bookstack-file-exporter
+      repository: oci://registry-1.docker.io/homeylabcharts
+      version: 1.2.2
+    description: bookstack documentation platform
+    digest: c47ec2f113ea790213b1cf1c7c547ec9e473fa209b8f03c1a607e7df71315018
+    home: https://www.bookstackapp.com/
+    icon: https://raw.githubusercontent.com/BookStackApp/BookStack/development/public/icon.png
+    keywords:
+    - bookstack
+    - wiki
+    - documentation
+    - knowledge-base
+    kubeVersion: '>=1.21.0-0'
+    maintainers:
+    - name: homeylab
+      url: https://github.com/homeylab
+    name: bookstack
+    sources:
+    - https://github.com/BookStackApp/BookStack
+    - https://github.com/linuxserver/docker-bookstack
+    - https://github.com/homeylab/helm-charts
+    type: application
+    urls:
+    - https://github.com/homeylab/helm-charts/releases/download/bookstack-5.7.3/bookstack-5.7.3.tgz
+    version: 5.7.3
+  - annotations:
+      artifacthub.io/changes: |
         - kind: security
           description: "the bookstack-file-exporter subchart is re-pinned 1.2.1 -> 1.2.2. It runs exporter 3.0.2, whose image now runs Python 3.14.11, which fixes critical and high severity vulnerabilities in 3.14.5. Only relevant with bookstack-file-exporter.enabled; no values keys changed"
         - kind: security
@@ -3640,4 +3682,4 @@ entries:
     urls:
     - https://github.com/homeylab/helm-charts/releases/download/v-rising-0.0.1/v-rising-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-28T09:11:11.586053869Z"
+generated: "2026-12-31T12:06:13.327821886Z"
