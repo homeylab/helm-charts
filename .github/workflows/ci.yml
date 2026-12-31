@@ -59,29 +59,47 @@ jobs:
           curl -fsSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
             | sudo tar -xz -C /usr/local/bin kubeconform
 
-      - name: List changed charts
-        id: list-changed
+      # A PR that changes only this workflow or the ct config changes no chart, so ct would
+      # do no work and report green, and a broken tool update would first fail on an
+      # unrelated chart PR. Test one small chart instead.
+      - name: Select charts to test
+        id: select
+        env:
+          SMOKE_CHART: charts/tdarr-exporter
         run: |
           changed="$(ct list-changed --config .github/ct/ct.yaml)"
           if [ -n "$changed" ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "run=true" >> "$GITHUB_OUTPUT"
             printf 'Changed charts:\n%s\n' "$changed"
+          elif ! git diff --quiet origin/main...HEAD -- .github/workflows/ci.yml .github/ct; then
+            {
+              echo "run=true"
+              echo "charts=${SMOKE_CHART}"
+            } >> "$GITHUB_OUTPUT"
+            echo "No charts changed, but the CI setup did. Testing ${SMOKE_CHART}."
           else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "No charts changed."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "No charts or CI setup changed."
           fi
 
       - name: Lint (version gate + yamllint/yamale + unittest + kubeconform)
-        if: steps.list-changed.outputs.changed == 'true'
+        if: steps.select.outputs.run == 'true'
+        env:
+          # ct reads its options from CT_* too, and ignores empty ones. Naming charts turns off
+          # its version check, which the unchanged smoke chart would fail.
+          CT_CHARTS: ${{ steps.select.outputs.charts }}
         run: ct lint --config .github/ct/ct.yaml
 
       - name: Create kind cluster
-        if: steps.list-changed.outputs.changed == 'true'
+        if: steps.select.outputs.run == 'true'
         uses: helm/kind-action@ef37e7f390d99f746eb8b610417061a60e82a6cc # v1.14.0
 
-      # Integration tier: prove changed charts install and reach Ready on a real cluster.
+      # Integration tier: prove charts install, upgrade from main's version and reach Ready on a
+      # real cluster.
       # nut-exporter is deprecated (still linted above, just not installed) — exclude it here
       # only, via the CLI flag, so the shared ct.yaml keeps covering it for lint.
-      - name: Install changed charts (ct install on kind)
-        if: steps.list-changed.outputs.changed == 'true'
+      - name: Install and upgrade charts (ct install on kind)
+        if: steps.select.outputs.run == 'true'
+        env:
+          CT_CHARTS: ${{ steps.select.outputs.charts }}
         run: ct install --config .github/ct/ct.yaml --excluded-charts nut-exporter --helm-extra-args "--timeout 600s"

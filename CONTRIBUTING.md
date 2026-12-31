@@ -57,7 +57,7 @@ Every task takes the target chart as `APP=<chart>`, e.g. `task verify APP=bookst
 
 | Task | Runs |
 | --- | --- |
-| `task test APP=<chart>` | `ct install` against `ci/*-values.yaml` (kind) |
+| `task test APP=<chart>` | `ct install` against `ci/*-values.yaml`, then an upgrade from `main`'s version (kind) |
 | `task local-template APP=<chart>` | render with your `.local/values/<chart>.yaml` |
 | `task dryrun-local APP=<chart>` | `helm upgrade --install --dry-run=client` with local values |
 | `task deploy-local APP=<chart>` | install/upgrade with local values into namespace `local-<chart>` |
@@ -117,7 +117,7 @@ Four independent layers, cheapest first. Lower layers for logic, upper layers to
 | --- | --- | --- | --- |
 | **Unit** | `task unittest APP=<chart>` (`tests/*_test.yaml`) | No | Templates render the right output for given values — Secret keys, env wiring, conditionals, which manifests appear. Best place for `existingSecret` and edge-case paths. |
 | **Static** | `task lint` + `task kubeconform APP=<chart>` | No | Chart is well-formed and rendered manifests are schema-valid, CRD kinds included. Catches what unittest can't: wrong field names and wrong types. |
-| **Integration** | `task test APP=<chart>` (`ct install`) | Yes (kind) | Chart installs and becomes Ready for each `ci/*-values.yaml` scenario, and runs the `helm test` hooks at the end. |
+| **Integration** | `task test APP=<chart>` (`ct install`) | Yes (kind) | Chart installs, upgrades from `main`'s version and becomes Ready for each `ci/*-values.yaml` scenario, and runs the `helm test` hooks at the end. |
 | **Live behavior** | `task deploy-local APP=<chart>` → inspect → `task clean-local` | Yes (your context) | Real backend connectivity, env-var semantics, probes under load — using your credentialed local values. |
 
 **`task verify`** bundles the two cluster-free layers and is the pre-commit gate.
@@ -157,17 +157,19 @@ Three workflows run on a PR to `main`.
 
 1. **`ct lint`** — `helm lint` + yamllint + yamale schema + **`--check-version-increment`**, which fails unless `Chart.yaml` `version` exceeds `main`'s.
 2. **`helm unittest` + `kubeconform`** via `additional-commands`.
-3. **`ct install`** on kind, waiting for Ready (`nut-exporter` excluded, deprecated) — catches what render checks miss: probes, image pull, PVC provisioning.
+3. **`ct install`** on kind, waiting for Ready (`nut-exporter` excluded, deprecated) — catches what render checks miss: probes, image pull, PVC provisioning. It then upgrades from `main`'s version, unless the major version changed, which catches changes to immutable fields.
+
+If no chart changed but `ci.yml` or `.github/ct/**` did, all three run on `tdarr-exporter` without the version check, so a tool update gets a real test.
 
 Its **`Lint and unit-test changed charts`** check is required via branch protection.
 
-**[`ci-tooling.yml`](.github/workflows/ci-tooling.yml)** — `helm unittest` + `scripts/ci/kubeconform.sh` against **every** chart, plus the README drift and link checks (`task docs-drift`, `task check-links`); no `ct`, no kind, a handful of seconds. It exists because `ct` only looks under `chart-dirs: [charts]`: a PR that edits `scripts/ci/**` or `.github/ct/**` changes no chart, so every step above skips and `ct lint` exits 0 on zero work. The same blind spot covers the helmignored chart-side inputs `charts/*/ci/kubeconform-overlay.yaml` and `charts/*/tests/**`.
+**[`ci-tooling.yml`](.github/workflows/ci-tooling.yml)** — `helm unittest` + `scripts/ci/kubeconform.sh` against **every** chart, plus the README drift and link checks (`task docs-drift`, `task check-links`); no `ct`, no kind, a handful of seconds. It exists because `ct` only looks under `chart-dirs: [charts]`: a PR that edits only `scripts/ci/**` changes no chart, so every step above skips. The same blind spot covers the helmignored chart-side inputs `charts/*/ci/kubeconform-overlay.yaml` and `charts/*/tests/**`.
 
 **[`actionlint.yml`](.github/workflows/actionlint.yml)** — type-checks the workflows, so a typo'd `uses:`, undefined context property or bad `if:` fails here instead of during a release. Mirrored by `task actionlint`; install `shellcheck` alongside actionlint, since it is picked up automatically to lint `run:` blocks and CI's image bundles it.
 
 ### Why every PR runs all three
 
-All three are required contexts on `main` — `Lint and unit-test changed charts`, `Validate the static tier against every chart`, `Lint workflow files` — and none carries a `paths:` filter, deliberately. A path-filtered check never reports on PRs that miss the filter, so branch protection would wait on it forever. The cost of that is a docs-only PR running the lot: `ci.yml` finds nothing in `ct list-changed`, skips its lint/install steps and reports green in under a minute, while the other two do their (cheap, cluster-free) work in full.
+All three are required contexts on `main` — `Lint and unit-test changed charts`, `Validate the static tier against every chart`, `Lint workflow files` — and none carries a `paths:` filter, deliberately. A path-filtered check never reports on PRs that miss the filter, so branch protection would wait on it forever. The cost of that is a docs-only PR running the lot: `ci.yml` finds no changed chart or CI setup, skips its lint/install steps and reports green in under a minute, while the other two do their (cheap, cluster-free) work in full.
 
 One consequence to know about: **retargeting a PR's base branch does not start a run.** A stacked PR whose base is auto-retargeted to `main` when the parent merges reports no checks at all, and stays unmergeable until you push to it — rebase onto `main` and force-push.
 
