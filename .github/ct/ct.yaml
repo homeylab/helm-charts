@@ -10,6 +10,10 @@ validate-maintainers: false
 # Fail a PR that changes a chart without bumping Chart.yaml version (chart-releaser
 # silently skips unbumped charts, so this gate prevents "shipped nothing" merges).
 check-version-increment: true
+# Also install the chart from main and upgrade it to this version, then upgrade this version to
+# itself. Catches changes Kubernetes rejects on a live release, such as an immutable field.
+# Skipped for a major version bump, and if main's version doesn't install.
+upgrade: true
 # Respect each chart's .helmignore when deciding which charts changed. The .helmignore
 # files exclude ci/ and tests/, so test-only edits neither ship in the package nor force
 # a version bump + release. Tradeoff: a test-only edit gets no lint/unittest/install run
