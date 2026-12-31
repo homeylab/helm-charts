@@ -7,7 +7,9 @@ set -euo pipefail
 chart="${1:?usage: kubeconform.sh <chart-dir>}"
 name="$(basename "$chart")"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-k8s="${K8S_VERSION:-1.30.0}"
+# Same version as the kind cluster CI installs on: the default node of kind v0.33.0, which
+# the pinned kind-action installs.
+k8s="${K8S_VERSION:-1.37.0}"
 cache="$root/.cache/kubeconform"
 
 # CRD schemas, via kubeconform's own documented catalog invocation. This and the

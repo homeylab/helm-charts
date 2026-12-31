@@ -77,9 +77,9 @@ tasks:
     requires:
       vars: [APP]
     # Delegates to the same script CI runs (ct.yaml additional-commands) so the
-    # two cannot drift. Override the target version with K8S_VERSION=.
+    # two cannot drift. The script sets the default version; override it with K8S_VERSION=.
     cmds:
-      - K8S_VERSION={{.K8S_VERSION | default "1.30.0"}} scripts/ci/kubeconform.sh {{.CHART_DIR}}/{{.APP}}
+      - K8S_VERSION={{.K8S_VERSION}} scripts/ci/kubeconform.sh {{.CHART_DIR}}/{{.APP}}
 
   unittest:
     desc: Run helm unittest for a chart (APP=<chart>)
