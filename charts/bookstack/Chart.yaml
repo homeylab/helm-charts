@@ -19,7 +19,7 @@ maintainers:
     url: https://github.com/homeylab
 
 # This is the chart version. SemVer: https://semver.org/
-version: 5.7.2
+version: 5.7.3
 
 # Application version (upstream image tag). Not SemVer-bound.
 # renovate: datasource=docker depName=linuxserver/bookstack versioning=regex:^version-v(?<major>\d+)\.(?<minor>\d+)(\.(?<patch>\d+))?$
@@ -49,7 +49,5 @@ annotations:
     - name: Chart Source
       url: https://github.com/homeylab/helm-charts/tree/main/charts/bookstack
   artifacthub.io/changes: |
-    - kind: security
-      description: "the bookstack-file-exporter subchart is re-pinned 1.2.1 -> 1.2.2. It runs exporter 3.0.2, whose image now runs Python 3.14.11, which fixes critical and high severity vulnerabilities in 3.14.5. Only relevant with bookstack-file-exporter.enabled; no values keys changed"
-    - kind: security
-      description: "exporter 3.0.2 also updates soupsieve and uv to versions with security fixes"
+    - kind: changed
+      description: "the README is regenerated with helm-docs 1.16.1. No templates or values changed"
