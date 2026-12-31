@@ -102,4 +102,4 @@ jobs:
         if: steps.select.outputs.run == 'true'
         env:
           CT_CHARTS: ${{ steps.select.outputs.charts }}
-        run: ct install --config .github/ct/ct.yaml --excluded-charts nut-exporter --helm-extra-args "--timeout 600s"
+        run: ct install --config .github/ct/ct.yaml --excluded-charts nut-exporter

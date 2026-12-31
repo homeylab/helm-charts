@@ -6,7 +6,7 @@ permissions: {}
 # when a release fails. actionlint type-checks all of that statically.
 #
 # Runs on every PR rather than filtering on `.github/workflows/**`. It costs seconds,
-# and a path-filtered check can never be required by branch protection: PRs that miss
+# and a path-filtered check can never be required by rulesets: PRs that miss
 # the filter never report it, so the merge blocks forever on a status that will not
 # arrive. No filter means it always reports.
 on:
