@@ -16,7 +16,7 @@ kubeconform = "0.8.0"
 # scripts/local/k3d.yaml.
 kubectl = "1.37.1"
 # The default glibc build needs glibc 2.38, which Debian 12 doesn't have.
-"github:lycheeverse/lychee" = { version = "0.24.2", version_prefix = "lychee-v", libc = "musl" }
+"github:lycheeverse/lychee" = { version = "0.25.0", version_prefix = "lychee-v", libc = "musl" }
 pipx = "1.22.0"
 # `ct lint` runs yamale and yamllint. They use pipx because Renovate can't update the lockfile entries
 # mise writes for uv: that needs uv installed where Renovate runs.
