@@ -45,8 +45,8 @@ Using mise is optional. You can install the tools yourself, but other versions c
 | [kubeconform](https://github.com/yannh/kubeconform) | validate rendered manifests | |
 | [lychee](https://github.com/lycheeverse/lychee) | resolve markdown links and anchors | use a [release binary](https://github.com/lycheeverse/lychee/releases); take the `musl` build if your glibc is older than 2.38 |
 | [chart-testing](https://github.com/helm/chart-testing) (`ct`) | lint charts and install them on a real cluster | `ct lint` also needs `yamllint` and `yamale` |
-| [kind](https://kind.sigs.k8s.io/) + `kubectl` | local cluster for `ct` / `deploy-local` | |
-| [k3d](https://k3d.io/) | local k3s cluster, as an alternative to kind | |
+| [k3d](https://k3d.io/) + `kubectl` | the local cluster that `test`, `deploy`, `dryrun` and `clean` use | also needs Docker |
+| [kind](https://kind.sigs.k8s.io/) | the cluster CI installs charts on | not needed locally |
 | [actionlint](https://github.com/rhysd/actionlint) (+ [shellcheck](https://www.shellcheck.net/)) | lint the GitHub Actions workflows | |
 
 To change a version, edit `mise.toml`, run `mise lock` and commit both files. Renovate does the same for new releases.
@@ -77,23 +77,52 @@ Every task takes the target chart as `APP=<chart>`, e.g. `task verify APP=bookst
 
 | Task | Runs |
 | --- | --- |
-| `task test APP=<chart>` | `ct install` against `ci/*-values.yaml`, then an upgrade from `main`'s version (kind) |
-| `task local-template APP=<chart>` | render with your `.local/values/<chart>.yaml` |
-| `task dryrun-local APP=<chart>` | `helm upgrade --install --dry-run=client` with local values |
-| `task deploy-local APP=<chart>` | install/upgrade with local values into namespace `local-<chart>` |
-| `task clean-local APP=<chart>` | delete the local release and its namespace |
+| `task cluster-create` | create the local k3d cluster, no `APP=` |
+| `task cluster-delete` | delete it, with its network, volume and this checkout's kubeconfig, no `APP=` |
+| `task test APP=<chart>` | `ct install` against `ci/*-values.yaml`, then an upgrade from `main`'s version |
+| `task template-local APP=<chart>` | render with your `.local/values/<chart>.yaml` |
+| `task dryrun APP=<chart>` | `helm upgrade --install --dry-run=client` with local values |
+| `task deploy APP=<chart>` | install/upgrade with local values into namespace `local-<chart>` |
+| `task clean APP=<chart>` | delete the local release and its namespace |
 
-> **`deploy-local`/`dryrun-local` use your *current* kube-context** and your credentialed, gitignored `.local/values/<chart>.yaml`. Check `kubectl config current-context` first and `task clean-local` after.
+These tasks, except `template-local`, only ever use the local cluster, even if your shell points at another one. [`scripts/local/cluster.sh`](scripts/local/cluster.sh) makes sure of that, so a new task that talks to a cluster must go through it too. `deploy`, `dryrun` and `template-local` read your credentialed, gitignored `.local/values/<chart>.yaml`.
 
-`task test` needs a running cluster. Create it against a dedicated kubeconfig — an unqualified `kind create cluster` merges into `~/.kube/config` and repoints your current context away from a real cluster:
+Docker must be running:
 
 ```bash
-export KUBECONFIG=/tmp/kind-ct.kubeconfig
-kind create cluster --name ct-test --kubeconfig "$KUBECONFIG"
+task cluster-create
 task test APP=<chart>
-kind delete cluster --name ct-test      # also drops its kubeconfig entries
-unset KUBECONFIG
+task cluster-delete      # also deletes everything installed on it
 ```
+
+The cluster's settings are in [`scripts/local/k3d.yaml`](scripts/local/k3d.yaml). All checkouts and worktrees on a computer share the one cluster, so check that nothing else is using it before you delete it. Your own `kubectl` and `helm` commands still use your current context. To point them at the local cluster, run this in a separate terminal, in a checkout where you have run one of these tasks since the cluster was created:
+
+```bash
+export KUBECONFIG="$PWD/.local/k3d/kubeconfig"
+```
+
+#### Open a chart in a browser
+
+The cluster includes the traefik ingress controller, on port 18081 of your computer only. Use a host that ends in `.localhost`, which Chrome, Edge and Firefox send to your own computer without any DNS setup. If your browser can't find it, as in some versions of Safari, add `127.0.0.1 wiki.localhost` to `/etc/hosts`. For example, in `.local/values/bookstack.yaml`:
+
+```yaml
+config:
+  appUrl: http://wiki.localhost:18081    # must include the port
+ingress:
+  enabled: true
+  className: traefik
+  hosts:
+    - host: wiki.localhost
+      paths:
+        - path: /
+          pathType: Prefix
+mariadb:
+  auth:
+    rootPassword: local-root
+    password: local-pass
+```
+
+Run `task update-dep APP=bookstack` and `task deploy APP=bookstack`, wait a minute or two for it to start, then open <http://wiki.localhost:18081>. On WSL, a browser on Windows works too.
 
 Heavy charts (`bookstack`, `v-rising`) need a few minutes to reach Ready. `ct.yaml` sets a 600s Helm timeout for local runs and CI.
 
@@ -137,14 +166,14 @@ Four independent layers, cheapest first. Lower layers for logic, upper layers to
 | --- | --- | --- | --- |
 | **Unit** | `task unittest APP=<chart>` (`tests/*_test.yaml`) | No | Templates render the right output for given values — Secret keys, env wiring, conditionals, which manifests appear. Best place for `existingSecret` and edge-case paths. |
 | **Static** | `task lint` + `task kubeconform APP=<chart>` | No | Chart is well-formed and rendered manifests are schema-valid, CRD kinds included. Catches what unittest can't: wrong field names and wrong types. |
-| **Integration** | `task test APP=<chart>` (`ct install`) | Yes (kind) | Chart installs, upgrades from `main`'s version and becomes Ready for each `ci/*-values.yaml` scenario, and runs the `helm test` hooks at the end. |
-| **Live behavior** | `task deploy-local APP=<chart>` → inspect → `task clean-local` | Yes (your context) | Real backend connectivity, env-var semantics, probes under load — using your credentialed local values. |
+| **Integration** | `task test APP=<chart>` (`ct install`) | Yes (local k3d; kind in CI) | Chart installs, upgrades from `main`'s version and becomes Ready for each `ci/*-values.yaml` scenario, and runs the `helm test` hooks at the end. |
+| **Live behavior** | `task deploy APP=<chart>` → inspect → `task clean` | Yes (local k3d) | Real backend connectivity, env-var semantics, probes under load — using your credentialed local values. |
 
 **`task verify`** bundles the two cluster-free layers and is the pre-commit gate.
 
 ### `helm test` (connection probes)
 
-Most charts ship `templates/tests/test-connection.yaml` — a Pod annotated `helm.sh/hook: test` that curls the service and expects a 200. It runs against a live release, so `ct install` exercises it automatically; you rarely invoke `helm test <release> -n <namespace>` by hand outside a `deploy-local` debug session. (`bookstack-file-exporter` and `v-rising` ship no probe — neither serves HTTP.)
+Most charts ship `templates/tests/test-connection.yaml` — a Pod annotated `helm.sh/hook: test` that curls the service and expects a 200. It runs against a live release, so `ct install` exercises it automatically; you rarely invoke `helm test <release> -n <namespace>` by hand outside a `deploy` debug session. (`bookstack-file-exporter` and `v-rising` ship no probe — neither serves HTTP.)
 
 **Exception: probes that can't pass without a live backend.** Some exporters serve an error until they can scrape upstream, so the probe can never go green in an empty `ct install` namespace. Those charts gate the hook behind `tests.enabled` (default `true`) and set it `false` in `ci/*-values.yaml`, leaving `ct install` to verify readiness only. `qbittorrent-exporter` is the current case: it serves 503 on `/metrics` until it reaches a live qBittorrent, and redirects other paths there. Prefer a backend-independent probe where upstream offers one (`tdarr-exporter` keeps its probe because `/healthz` is independent of `config.url`); reach for the gate only when it doesn't.
 
@@ -155,7 +184,7 @@ Most charts ship `templates/tests/test-connection.yaml` — a Pod annotated `hel
 3. **Regenerate docs** if `values.yaml`, `Chart.yaml` or `README.md.gotmpl` changed: `task docs APP=<chart>`.
 4. **Bump the chart `version`** in `Chart.yaml` — without it the release is silently skipped.
 5. **Run the checks**: `task verify APP=<chart>`, then `task docs-drift` and `task check-links`.
-6. **Optionally** `task test APP=<chart>` (kind) and/or `task deploy-local APP=<chart>` for behavior the static gate can't prove. Clean up after.
+6. **Optionally** `task test APP=<chart>` and/or `task deploy APP=<chart>` on the [local cluster](#local-cluster) for behavior the static gate can't prove. Run `task cluster-delete` after.
 7. **Open a PR** against `main`. CI blocks merge until it passes.
 
 ## Commit and PR conventions
@@ -242,4 +271,4 @@ Pipeline:
 - **Chart-specific overlay values go in `charts/<chart>/ci/kubeconform-overlay.yaml`**, layered on the fleet-wide file — use it when a key's *shape* differs (v-rising nests `persistence` under `steamServer`/`world`, exportarr nests everything under `exportarr:`). The name must not end in `-values.yaml` or `ct install` picks it up.
 - **A green coverage guard is not full coverage.** `kubeconform.sh` fails when a chart declares a passthrough (default `{}`, `[]`, or bare) that neither overlay *populates* — `key: {}` doesn't count. It walks one level only, so nested passthroughs (`metrics.serviceMonitor.relabelings`, `exportarr.apps.<app>[].volumes`) and `""` defaults are on you.
 - **`kubeconform` runs *without* `-ignore-missing-schemas`.** A missing schema is a hard failure. Schemas come from the network (kubeconform's default location plus the [datree CRDs-catalog](https://github.com/datreeio/CRDs-catalog)), so upstream breakage can red the gate with no local change. Cached under `.cache/` with no expiry — `rm -rf .cache/` if local disagrees with CI.
-- **Clean up local resources** — `task clean-local APP=<chart>` removes the `local-<chart>` release and namespace.
+- **Clean up local resources** — `task clean APP=<chart>` removes the `local-<chart>` release and namespace, and `task cluster-delete` removes the whole cluster.
