@@ -18,7 +18,7 @@ maintainers:
     url: https://github.com/homeylab
 
 # This is the chart version. SemVer: https://semver.org/
-version: 4.5.1
+version: 4.5.2
 
 # Application version (upstream image tag). Not SemVer-bound.
 # renovate: datasource=docker depName=ghcr.io/onedr0p/exportarr
@@ -32,11 +32,11 @@ kubeVersion: ">=1.19.0-0"
 # ref: https://github.com/homeylab/helm-charts/tree/main/charts/qbittorrent-exporter
 dependencies:
 - name: qbittorrent-exporter
-  version: "1.2.0"
+  version: "1.2.1"
   condition: qbittorrent-exporter.enabled
   repository: "oci://registry-1.docker.io/homeylabcharts"
 - name: tdarr-exporter
-  version: "2.3.1"
+  version: "2.3.2"
   condition: tdarr-exporter.enabled
   repository: "oci://registry-1.docker.io/homeylabcharts"
 
@@ -49,5 +49,7 @@ annotations:
     - name: exportarr
       image: ghcr.io/onedr0p/exportarr:v2.3.0
   artifacthub.io/changes: |
-    - kind: changed
-      description: "optional tdarr-exporter subchart updated to 2.3.1 (exporter 3.1.1), which is built with Go 1.27.5 and newer libraries. Only affects installs with tdarr-exporter.enabled"
+    - kind: fixed
+      description: "the pod template no longer renders an empty annotations field when metrics are off or a ServiceMonitor is used. Default rendering unchanged"
+    - kind: fixed
+      description: "optional qbittorrent-exporter and tdarr-exporter subcharts updated to 1.2.1 and 2.3.2, which have the same fix. Only affects installs that enable them"

@@ -216,6 +216,70 @@ tests:
       - exists:
           path: spec.template.spec.serviceAccountName
 
+  - it: omits pod annotations entirely when metrics are off and none are set
+    set:
+      exportarr.metrics.enabled: false
+      exportarr.apps.radarr[0]:
+        name: main
+        enabled: true
+        url: http://radarr:7878
+    asserts:
+      - exists: { path: spec.template.metadata.labels }
+      - notExists: { path: spec.template.metadata.annotations }
+
+  - it: omits pod annotations entirely when a ServiceMonitor is used and none are set
+    set:
+      exportarr.metrics.serviceMonitor.enabled: true
+      exportarr.apps.radarr[0]:
+        name: main
+        enabled: true
+        url: http://radarr:7878
+    asserts:
+      - exists: { path: spec.template.metadata.labels }
+      - notExists: { path: spec.template.metadata.annotations }
+
+  - it: omits pod annotations only for the instances that override metrics off or use a ServiceMonitor
+    set:
+      exportarr.apps.radarr:
+        - name: metrics-off
+          enabled: true
+          url: http://radarr:7878
+          metrics:
+            enabled: false
+        - name: monitored
+          enabled: true
+          url: http://radarr:7878
+          metrics:
+            serviceMonitor:
+              enabled: true
+        - name: scraped
+          enabled: true
+          url: http://radarr:7878
+    asserts:
+      - notExists: { path: spec.template.metadata.annotations }
+        documentSelector: { path: metadata.name, value: ex-exportarr-radarr-metrics-off }
+      - notExists: { path: spec.template.metadata.annotations }
+        documentSelector: { path: metadata.name, value: ex-exportarr-radarr-monitored }
+      - equal:
+          path: spec.template.metadata.annotations["prometheus.io/scrape"]
+          value: "true"
+        documentSelector: { path: metadata.name, value: ex-exportarr-radarr-scraped }
+
+  - it: keeps only podAnnotations when metrics are off
+    set:
+      exportarr.metrics.enabled: false
+      exportarr.podAnnotations:
+        first-annotation: one
+        second-annotation: two
+      exportarr.apps.radarr[0]:
+        name: main
+        enabled: true
+        url: http://radarr:7878
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations
+          value: { first-annotation: one, second-annotation: two }
+
   # Optional pod-spec blocks. Static validation cannot see these: a pod spec
   # missing imagePullSecrets is schema-valid, so only a unit test catches a
   # `with` block that stopped rendering. Both directions are pinned - absent
