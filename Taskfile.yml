@@ -7,6 +7,9 @@ vars:
   CHART_DIR: charts
   LOCAL_VALUES_DIR: .local/values
   OCI_REGISTRY: oci://registry-1.docker.io/homeylabcharts
+  # Runs a command against the local k3d cluster only, whatever cluster the shell is set to.
+  # Put it before every command below that talks to a cluster.
+  ON_LOCAL_CLUSTER: bash scripts/local/cluster.sh run
 
 tasks:
   default:
@@ -58,11 +61,11 @@ tasks:
       - actionlint -color
 
   test:
-    desc: Run chart-testing install for a chart (APP=<chart>)
+    desc: Run chart-testing install for a chart on the local cluster (APP=<chart>)
     requires:
       vars: [APP]
     cmds:
-      - ct install --config .github/ct/ct.yaml --charts {{.CHART_DIR}}/{{.APP}}
+      - '{{.ON_LOCAL_CLUSTER}} ct install --config .github/ct/ct.yaml --charts {{.CHART_DIR}}/{{.APP}}'
 
   template:
     desc: Render a chart's templates (APP=<chart>)
@@ -126,6 +129,16 @@ tasks:
     cmds:
       - bash scripts/ci/check-links.sh
 
+  cluster-create:
+    desc: Create the local k3d cluster that test and the *-local tasks use (no APP)
+    cmds:
+      - bash scripts/local/cluster.sh create
+
+  cluster-delete:
+    desc: Delete the local k3d cluster and its kubeconfig (no APP)
+    cmds:
+      - bash scripts/local/cluster.sh delete
+
   local-template:
     desc: Render a chart with local values (APP=<chart>)
     requires:
@@ -134,23 +147,23 @@ tasks:
       - helm template {{.APP}} {{.CHART_DIR}}/{{.APP}} -f {{.LOCAL_VALUES_DIR}}/{{.APP}}.yaml --debug
 
   deploy-local:
-    desc: Install or upgrade a chart with local values (APP=<chart>)
+    desc: Install or upgrade a chart with local values on the local cluster (APP=<chart>)
     requires:
       vars: [APP]
     cmds:
-      - helm upgrade --install -f {{.LOCAL_VALUES_DIR}}/{{.APP}}.yaml {{.APP}} {{.CHART_DIR}}/{{.APP}} -n local-{{.APP}} --create-namespace
+      - '{{.ON_LOCAL_CLUSTER}} helm upgrade --install -f {{.LOCAL_VALUES_DIR}}/{{.APP}}.yaml {{.APP}} {{.CHART_DIR}}/{{.APP}} -n local-{{.APP}} --create-namespace'
 
   dryrun-local:
-    desc: Dry-run install/upgrade a chart with local values (APP=<chart>)
+    desc: Dry-run install/upgrade a chart with local values on the local cluster (APP=<chart>)
     requires:
       vars: [APP]
     cmds:
-      - helm upgrade --install -f {{.LOCAL_VALUES_DIR}}/{{.APP}}.yaml {{.APP}} {{.CHART_DIR}}/{{.APP}} -n local-{{.APP}} --create-namespace --dry-run=client
+      - '{{.ON_LOCAL_CLUSTER}} helm upgrade --install -f {{.LOCAL_VALUES_DIR}}/{{.APP}}.yaml {{.APP}} {{.CHART_DIR}}/{{.APP}} -n local-{{.APP}} --create-namespace --dry-run=client'
 
   clean-local:
-    desc: Delete a local release and its namespace (APP=<chart>)
+    desc: Delete a release and its namespace from the local cluster (APP=<chart>)
     requires:
       vars: [APP]
     cmds:
-      - helm delete {{.APP}} -n local-{{.APP}}
-      - kubectl delete ns local-{{.APP}} --ignore-not-found
+      - '{{.ON_LOCAL_CLUSTER}} helm delete {{.APP}} -n local-{{.APP}}'
+      - '{{.ON_LOCAL_CLUSTER}} kubectl delete ns local-{{.APP}} --ignore-not-found'

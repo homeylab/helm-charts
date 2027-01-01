@@ -1,0 +1,23 @@
+# The local test cluster, created by `task cluster-create`.
+# All options: https://k3d.io/stable/usage/configfile/
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: helm-charts # scripts/local/cluster.sh uses this name too
+servers: 1
+# Keep the same Kubernetes minor version as the kind cluster in CI (scripts/ci/kubeconform.sh).
+image: rancher/k3s:v1.37.4-k3s1
+kubeAPI:
+  hostIP: 127.0.0.1
+ports:
+  # Ingress (traefik), at http://<name>.localhost:8081
+  - port: 127.0.0.1:8081:80
+    nodeFilters:
+      - loadbalancer
+options:
+  k3d:
+    timeout: 300s # the default is to wait forever
+  kubeconfig:
+    # cluster.sh writes a separate kubeconfig instead
+    updateDefaultKubeconfig: false
+    switchCurrentContext: false
