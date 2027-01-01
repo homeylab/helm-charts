@@ -23,7 +23,7 @@ pipx = "1.22.0"
 "pypi:yamale" = { version = "6.0.0", uvx = false }
 "pypi:yamllint" = { version = "1.33.0", uvx = false }
 python = "3.14.11"
-shellcheck = "0.11.0" # actionlint runs it on `run:` blocks
+shellcheck = "0.12.0" # actionlint runs it on `run:` blocks
 task = "3.55.0"
 
 [vars]
