@@ -5,6 +5,8 @@ release:
   name: ex
 tests:
   - it: renders the container image as registry/repository:tag and metrics containerPort
+    chart:
+      appVersion: 9.9.9-test
     set:
       exportarr.apps.radarr[0]:
         name: main
@@ -13,7 +15,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: ghcr.io/onedr0p/exportarr:v2.3.0
+          value: ghcr.io/onedr0p/exportarr:9.9.9-test
       - equal:
           path: spec.template.spec.containers[0].ports[0].containerPort
           value: 9707

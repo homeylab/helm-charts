@@ -8,10 +8,11 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Track container image version stored in Chart.yaml appVersion",
+      "description": "Track container image version stored in Chart.yaml appVersion, and the same image in the artifacthub.io/images annotation",
       "managerFilePatterns": ["charts/*/Chart.yaml"],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?\\s+appVersion:\\s*[\"']?(?<currentValue>[^\"'\\s]+)[\"']?"
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?\\s+appVersion:\\s*[\"']?(?<currentValue>[^\"'\\s]+)[\"']?",
+        "artifacthub\\.io/images: \\|\\s+- name: \\S+\\s+image: (?<depName>[^:\\s]+):(?<currentValue>\\S+)"
       ],
       "datasourceTemplate": "docker",
       "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}docker{{/if}}"

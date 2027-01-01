@@ -20,7 +20,7 @@ maintainers:
     url: https://github.com/homeylab
 
 # This is the chart version. SemVer: https://semver.org/
-version: 4.4.1
+version: 4.4.2
 
 # Application version (upstream image tag). Not SemVer-bound.
 # renovate: datasource=docker depName=ghcr.io/unpoller/unpoller
@@ -35,6 +35,3 @@ annotations:
   artifacthub.io/links: |
     - name: Chart Source
       url: https://github.com/homeylab/helm-charts/tree/main/charts/unpoller
-  artifacthub.io/changes: |
-    - kind: fixed
-      description: "the pod template no longer renders an empty annotations field when metrics are off or a ServiceMonitor is used. Default rendering unchanged"

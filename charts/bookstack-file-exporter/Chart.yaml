@@ -18,7 +18,7 @@ maintainers:
     url: https://github.com/homeylab
 
 # This is the chart version. SemVer: https://semver.org/
-version: 1.2.2
+version: 1.2.3
 
 # Application version (upstream image tag). Not SemVer-bound.
 # renovate: datasource=docker depName=homeylab/bookstack-file-exporter
@@ -35,8 +35,3 @@ annotations:
   artifacthub.io/links: |
     - name: Chart Source
       url: https://github.com/homeylab/helm-charts/tree/main/charts/bookstack-file-exporter
-  artifacthub.io/changes: |
-    - kind: security
-      description: "exporter updated to 3.0.2. Its image now runs Python 3.14.11, which fixes critical and high severity vulnerabilities in 3.14.5, and is based on Debian 13 (trixie) instead of Debian 12 (bookworm)"
-    - kind: security
-      description: "exporter 3.0.2 also updates soupsieve and uv to versions with security fixes"

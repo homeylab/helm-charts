@@ -5,10 +5,12 @@ release:
   name: rel
 tests:
   - it: renders the container image as registry/repository:tag
+    chart:
+      appVersion: 9.9.9-test
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: ghcr.io/unpoller/unpoller:v3.3.1
+          value: ghcr.io/unpoller/unpoller:9.9.9-test
   - it: sets serviceAccountName
     set:
       serviceAccount.create: true

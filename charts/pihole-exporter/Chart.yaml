@@ -18,7 +18,7 @@ maintainers:
     url: https://github.com/homeylab
 
 # This is the chart version. SemVer: https://semver.org/
-version: 2.1.1
+version: 2.1.2
 
 # Application version (upstream image tag). Not SemVer-bound.
 # renovate: datasource=docker depName=ekofr/pihole-exporter
@@ -33,6 +33,3 @@ annotations:
   artifacthub.io/links: |
     - name: Chart Source
       url: https://github.com/homeylab/helm-charts/tree/main/charts/pihole-exporter
-  artifacthub.io/changes: |
-    - kind: fixed
-      description: "the pod template no longer renders an empty annotations field when metrics are off or a ServiceMonitor is used. Default rendering unchanged"

@@ -4,11 +4,13 @@ templates:
 release:
   name: rel
 tests:
-  - it: uses the lscr.io image ref
+  - it: renders the container image as registry/repository:tag
+    chart:
+      appVersion: 9.9.9-test
     asserts:
-      - matchRegex:
+      - equal:
           path: spec.template.spec.containers[0].image
-          pattern: "^lscr\\.io/linuxserver/bookstack:"
+          value: lscr.io/linuxserver/bookstack:9.9.9-test
   - it: envFrom targets the chart-managed Secret by default
     asserts:
       - equal:

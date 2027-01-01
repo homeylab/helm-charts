@@ -258,7 +258,9 @@ Pipeline:
 
 ### Artifact Hub annotations
 
-`artifacthub.io/*` in `Chart.yaml` is catalog metadata for [artifacthub.io](https://artifacthub.io), **ignored by Helm and the release pipeline**. Not every chart carries them. On charts that do, refresh `artifacthub.io/changes` each release — entries of `{kind, description}` where `kind` is one of `added`, `changed`, `deprecated`, `removed`, `fixed`, `security` (rendered as the version's changelog; `security` also triggers a notification). `artifacthub.io/license` and `artifacthub.io/links` rarely change.
+`artifacthub.io/*` in `Chart.yaml` is catalog metadata for [artifacthub.io](https://artifacthub.io), **ignored by Helm and the release pipeline**.
+
+Don't add `artifacthub.io/changes`, or chart, app or subchart versions in a README. Our Renovate setup doesn't update them, so they would go stale. Put anything users must act on in the chart's `docs/upgrade.md`.
 
 ## Gotchas
 
