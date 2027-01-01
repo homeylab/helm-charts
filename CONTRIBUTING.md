@@ -67,7 +67,7 @@ Every task takes the target chart as `APP=<chart>`, e.g. `task verify APP=bookst
 | `task kubeconform APP=<chart>` | `scripts/ci/kubeconform.sh` — rendered manifests against k8s + CRD schemas (k8s `1.37.0`, override with `K8S_VERSION=`) |
 | `task unittest APP=<chart>` | `helm unittest` |
 | **`task verify APP=<chart>`** | **`lint` + `kubeconform` + `unittest`** — run before every commit. CI [checks more](#continuous-integration). |
-| `task template APP=<chart>` | `helm template … --debug` |
+| `task template APP=<chart>` | `helm template … --debug` with the chart's defaults; add `VALUES=<file>` to use your own values |
 | `task docs APP=<chart>` | regenerate `README.md` via helm-docs |
 | `task docs-drift` | fail if any generated `README.md` is stale — repo-wide, no `APP=`, never edits the tree |
 | `task check-links` | markdown anchors and cross-file links — repo-wide, no `APP=` |
@@ -82,12 +82,11 @@ Every task takes the target chart as `APP=<chart>`, e.g. `task verify APP=bookst
 | `task cluster-create` | create the local k3d cluster, no `APP=` |
 | `task cluster-delete` | delete it, with its network, volume and this checkout's kubeconfig, no `APP=` |
 | `task test APP=<chart>` | `ct install` against `ci/*-values.yaml`, then an upgrade from `main`'s version |
-| `task template-local APP=<chart>` | render with your `.local/values/<chart>.yaml` |
 | `task dryrun APP=<chart>` | `helm upgrade --install --dry-run=client` with local values |
 | `task deploy APP=<chart>` | install/upgrade with local values into namespace `local-<chart>` |
 | `task clean APP=<chart>` | delete the local release and its namespace |
 
-These tasks, except `template-local`, only ever use the local cluster, even if your shell points at another one. [`scripts/local/cluster.sh`](scripts/local/cluster.sh) makes sure of that, so a new task that talks to a cluster must go through it too. `deploy`, `dryrun` and `template-local` read your credentialed, gitignored `.local/values/<chart>.yaml`.
+These tasks only ever use the local cluster, even if your shell points at another one. [`scripts/local/cluster.sh`](scripts/local/cluster.sh) makes sure of that, so a new task that talks to a cluster must go through it too. `deploy` and `dryrun` read your credentialed, gitignored `.local/values/<chart>.yaml`.
 
 Docker must be running:
 

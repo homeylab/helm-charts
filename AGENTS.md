@@ -13,7 +13,7 @@ Tasks are in `Taskfile.yml` ([go-task](https://taskfile.dev)); run `task --list`
 
 `task test`, `deploy`, `dryrun` and `clean` can only reach that local cluster. Plain `kubectl` and `helm` commands use the current context, which may be a real cluster, so run them as `bash scripts/local/cluster.sh run kubectl ...`.
 
-**Don't run `task deploy` or `task clean` unless the user asks.** They use the user's own values and release. `task dryrun` and `task template-local` print credentials from `.local/values/`, so don't run those either.
+**Don't run `task deploy` or `task clean` unless the user asks.** They use the user's own values and release. `task dryrun` prints credentials from `.local/values/`, so don't run it either, and don't pass those files to `task template`.
 
 ## Changing a chart
 
