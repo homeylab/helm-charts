@@ -51,6 +51,8 @@ Using mise is optional. You can install the tools yourself, but other versions c
 
 To change a version, edit `mise.toml`, run `mise lock` and commit both files. Renovate does the same for new releases.
 
+kubectl must stay [within one minor version](https://kubernetes.io/releases/version-skew-policy/#kubectl) of both the local k3d cluster and CI's kind cluster. Its minor updates wait on the [dependency dashboard](https://github.com/homeylab/helm-charts/issues/98) until a maintainer approves them.
+
 Every task takes the target chart as `APP=<chart>`, e.g. `task verify APP=bookstack`. Run `task --list` to see all targets.
 
 ## Tasks
@@ -238,7 +240,7 @@ Both patterns are anchored (`/tests/`, not `tests/`) on purpose: unanchored, `te
 
 Pipeline:
 
-1. **Renovate** bumps `appVersion` on an upstream release, then the chart `version` (upstream patch → chart patch; minor/major → chart minor), scoped so only the changed chart bumps. The `helm-values` manager is disabled — image versions live in `appVersion`, never `values.yaml`.
+1. **Renovate** bumps `appVersion` on an upstream release, then the chart `version` (upstream patch → chart patch; minor/major → chart minor), scoped so only the changed chart bumps. The `helm-values` manager is disabled — image versions live in `appVersion`, never `values.yaml`. Updates wait three days after a release, except images on ghcr.io, which gives no release dates.
 2. On **merge to `main`**, the `release` job in [`release.yml`](.github/workflows/release.yml):
    - **`chart-releaser`** publishes any chart whose `version` changed to the GitHub Pages repo (`CR_SKIP_EXISTING`), leaving the packaged `.tgz` (deps vendored) in `.cr-release-packages/`. It *packages* more than it publishes: the set is a file diff against `git describe --tags --abbrev=0 HEAD~`, which with per-chart tags can resolve to a tag from an older release.
    - a later step `helm push`es those packages to the `homeylabcharts` OCI registry on Docker Hub, **skipping any version already published there**. Pages is immutable by construction; the skip makes OCI match. Without it an unrelated edit republishes an unchanged chart under its existing tag with a new digest — `helm package` is not reproducible across checkouts (file mtimes land in the tarball).

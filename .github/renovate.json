@@ -1,7 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", ":configMigration"],
-  "prConcurrentLimit": 5,
   "prHourlyLimit": 0,
   "minimumReleaseAge": "3 days",
   "semanticCommits": "enabled",
@@ -43,6 +42,20 @@
       "groupName": "mise",
       "schedule": ["* * 1 * *"],
       "updateNotScheduled": false
+    },
+    {
+      "description": "ghcr.io gives no release dates, so minimumReleaseAge would hold its images back until someone approves them on the dashboard. Let them skip the wait.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/**"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "kubectl must stay within one minor version of the clusters charts are tested on, so its minor and major updates wait for approval on the dashboard. Patches are separate, or a waiting minor update would hide them.",
+      "matchManagers": ["mise"],
+      "matchDepNames": ["kubectl"],
+      "separateMinorPatch": true,
+      "minor": { "dependencyDashboardApproval": true },
+      "major": { "dependencyDashboardApproval": true }
     },
     {
       "matchManagers": ["helmv3"],
