@@ -49,13 +49,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install lychee
-        env:
-          # renovate: datasource=github-releases depName=lycheeverse/lychee
-          LYCHEE_VERSION: v0.24.2
-        run: |
-          curl -fsSL "https://github.com/lycheeverse/lychee/releases/download/lychee-${LYCHEE_VERSION}/lychee-x86_64-unknown-linux-musl.tar.gz" \
-            | sudo tar -xz -C /usr/local/bin --strip-components=1 lychee-x86_64-unknown-linux-musl/lychee
+      - name: Install tools
+        uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
+        with:
+          version: v2026.12.21
+          cache: false
+          install_args: github:lycheeverse/lychee
 
       # The same script the PR gate runs, in its --online mode: identical remap and
       # inputs, minus --offline, so internal links still resolve locally and only

@@ -6,6 +6,7 @@ Independent Helm charts in `charts/<chart>/`, most of them wrapping one upstream
 
 Tasks are in `Taskfile.yml` ([go-task](https://taskfile.dev)); run `task --list` for all of them.
 
+- **Tools:** `mise.toml` pins the versions CI uses. Setup is in `CONTRIBUTING.md`.
 - **Full check:** `task verify APP=<chart>` for each chart you changed, then `task docs-drift` and `task check-links` for the whole repo. Run them before pushing. CI also runs yamllint, a `Chart.yaml` schema check, a version bump check and a real install.
 - **Subcharts:** in a fresh clone or worktree, run `task update-dep APP=<chart>` first for `bookstack` and `exportarr`, or `task verify` fails on missing dependencies.
 - **Install test:** `task test APP=<chart>` installs to the current `kubectl` context. Create a kind cluster with its own kubeconfig first, as shown in `CONTRIBUTING.md`, and delete it afterwards.
