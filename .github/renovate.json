@@ -3,6 +3,7 @@
   "extends": ["config:recommended", ":configMigration"],
   "prHourlyLimit": 0,
   "minimumReleaseAge": "3 days",
+  "rebaseWhen": "conflicted",
   "semanticCommits": "enabled",
   "timezone": "UTC",
   "customManagers": [
@@ -49,6 +50,12 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/**"],
       "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "Update the tools in mise.toml together, in one PR. kubectl has its own rule below. lychee stays separate because its releases don't always have the files mise needs, and then mise.lock can't be updated for any tool in the PR.",
+      "matchFileNames": ["mise.toml"],
+      "matchDepNames": ["!kubectl", "!github:lycheeverse/lychee"],
+      "groupName": "development tools"
     },
     {
       "description": "kubectl must stay within one minor version of the clusters charts are tested on, so its minor and major updates wait for approval on the dashboard. Patches are separate, or a waiting minor update would hide them.",
