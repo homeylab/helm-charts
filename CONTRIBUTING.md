@@ -258,7 +258,12 @@ Pipeline:
 
 ### Artifact Hub annotations
 
-`artifacthub.io/*` in `Chart.yaml` is catalog metadata for [artifacthub.io](https://artifacthub.io), **ignored by Helm and the release pipeline**. Not every chart carries them. On charts that do, refresh `artifacthub.io/changes` each release — entries of `{kind, description}` where `kind` is one of `added`, `changed`, `deprecated`, `removed`, `fixed`, `security` (rendered as the version's changelog; `security` also triggers a notification). `artifacthub.io/license` and `artifacthub.io/links` rarely change.
+`artifacthub.io/*` in `Chart.yaml` is catalog metadata for [artifacthub.io](https://artifacthub.io), **ignored by Helm and the release pipeline**. Not every chart carries them, and `artifacthub.io/license` and `artifacthub.io/links` rarely change.
+
+- **Don't add `artifacthub.io/changes`.** Renovate can't update it, so an automated release would show the previous release's changes. GitHub releases list the merged pull requests. Put anything users must act on in the chart's `docs/upgrade.md`.
+- **`artifacthub.io/images`** is only needed when the default values render no containers, as in `exportarr`. Keep it on the same version as `appVersion`. Renovate updates both together, as long as it is the only image listed.
+
+READMEs leave out the chart, app and subchart versions for the same reason: Renovate can't regenerate them.
 
 ## Gotchas
 

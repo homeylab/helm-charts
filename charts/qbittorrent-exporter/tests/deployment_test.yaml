@@ -43,10 +43,12 @@ tests:
       - notExists:
           path: spec.template.spec.containers[0].envFrom
   - it: renders the container image as registry/repository:tag
+    chart:
+      appVersion: 9.9.9-test
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: ghcr.io/martabal/qbittorrent-exporter:v2.0.1
+          value: ghcr.io/martabal/qbittorrent-exporter:9.9.9-test
   - it: sets EXPORTER_PORT and QBITTORRENT_BASE_URL env
     set:
       settings.config.baseUrl: https://qb.local:443

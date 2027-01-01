@@ -19,7 +19,7 @@ maintainers:
     url: https://github.com/homeylab
 
 # This is the chart version. SemVer: https://semver.org/
-version: 5.7.3
+version: 5.7.4
 
 # Application version (upstream image tag). Not SemVer-bound.
 # renovate: datasource=docker depName=linuxserver/bookstack versioning=regex:^version-v(?<major>\d+)\.(?<minor>\d+)(\.(?<patch>\d+))?$
@@ -48,6 +48,3 @@ annotations:
   artifacthub.io/links: |
     - name: Chart Source
       url: https://github.com/homeylab/helm-charts/tree/main/charts/bookstack
-  artifacthub.io/changes: |
-    - kind: changed
-      description: "the README is regenerated with helm-docs 1.16.1. No templates or values changed"

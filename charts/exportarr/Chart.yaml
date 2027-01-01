@@ -18,7 +18,7 @@ maintainers:
     url: https://github.com/homeylab
 
 # This is the chart version. SemVer: https://semver.org/
-version: 4.5.2
+version: 4.5.3
 
 # Application version (upstream image tag). Not SemVer-bound.
 # renovate: datasource=docker depName=ghcr.io/onedr0p/exportarr
@@ -48,8 +48,3 @@ annotations:
   artifacthub.io/images: |
     - name: exportarr
       image: ghcr.io/onedr0p/exportarr:v2.3.0
-  artifacthub.io/changes: |
-    - kind: fixed
-      description: "the pod template no longer renders an empty annotations field when metrics are off or a ServiceMonitor is used. Default rendering unchanged"
-    - kind: fixed
-      description: "optional qbittorrent-exporter and tdarr-exporter subcharts updated to 1.2.1 and 2.3.2, which have the same fix. Only affects installs that enable them"

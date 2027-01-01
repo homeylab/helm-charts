@@ -19,13 +19,15 @@ tests:
       - hasDocuments: { count: 1 }
       - isKind: { of: Deployment }
   - it: renders the container image as registry/repository:tag
+    chart:
+      appVersion: 9.9.9-test
     template: templates/deployment.yaml
     set:
       config.run_interval: 60
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: docker.io/homeylab/bookstack-file-exporter:3.0.2
+          value: docker.io/homeylab/bookstack-file-exporter:9.9.9-test
   - it: overrides the image tag when image.tag is set
     template: templates/deployment.yaml
     set:

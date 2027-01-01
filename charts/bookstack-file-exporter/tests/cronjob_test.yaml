@@ -14,10 +14,12 @@ tests:
     asserts:
       - hasDocuments: { count: 0 }
   - it: renders the container image as registry/repository:tag
+    chart:
+      appVersion: 9.9.9-test
     asserts:
       - equal:
           path: spec.jobTemplate.spec.template.spec.containers[0].image
-          value: docker.io/homeylab/bookstack-file-exporter:3.0.2
+          value: docker.io/homeylab/bookstack-file-exporter:9.9.9-test
   - it: overrides the image tag when image.tag is set
     set:
       image.tag: "3.0.1"
