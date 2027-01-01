@@ -2403,6 +2403,38 @@ entries:
   pihole-exporter:
   - annotations:
       artifacthub.io/changes: |
+        - kind: fixed
+          description: "the pod template no longer renders an empty annotations field when metrics are off or a ServiceMonitor is used. Default rendering unchanged"
+      artifacthub.io/license: MIT
+      artifacthub.io/links: |
+        - name: Chart Source
+          url: https://github.com/homeylab/helm-charts/tree/main/charts/pihole-exporter
+    apiVersion: v2
+    appVersion: v1.2.0
+    created: "2027-01-01T02:03:38.071952275Z"
+    description: A Helm Chart to deploy a Prometheus exporter for Pi-hole
+    digest: bbec45d683d781e35ab06423551a61d16caeb2374704520ed15a487cfbea6810
+    home: https://github.com/eko/pihole-exporter
+    keywords:
+    - pihole
+    - pi-hole
+    - prometheus
+    - exporter
+    - metrics
+    kubeVersion: '>=1.19.0-0'
+    maintainers:
+    - name: homeylab
+      url: https://github.com/homeylab
+    name: pihole-exporter
+    sources:
+    - https://github.com/eko/pihole-exporter
+    - https://github.com/homeylab/helm-charts
+    type: application
+    urls:
+    - https://github.com/homeylab/helm-charts/releases/download/pihole-exporter-2.1.1/pihole-exporter-2.1.1.tgz
+    version: 2.1.1
+  - annotations:
+      artifacthub.io/changes: |
         - kind: security
           description: "serviceAccount.automount false now also sets automountServiceAccountToken on the pod spec, so it applies with an external ServiceAccount. Default rendering unchanged"
         - kind: fixed
@@ -2581,6 +2613,38 @@ entries:
   qbittorrent-exporter:
   - annotations:
       artifacthub.io/changes: |
+        - kind: fixed
+          description: "the pod template no longer renders an empty annotations field when metrics are off or a ServiceMonitor is used. Default rendering unchanged"
+      artifacthub.io/license: MIT
+      artifacthub.io/links: |
+        - name: Chart Source
+          url: https://github.com/homeylab/helm-charts/tree/main/charts/qbittorrent-exporter
+    apiVersion: v2
+    appVersion: v2.0.1
+    created: "2027-01-01T02:03:38.224887131Z"
+    description: A Helm chart to export Prometheus metrics for qbittorrent.
+    digest: 4078fddb6e6e1647c12b642d6a33789673cbb7aa1d53edafd37674cdbda1dac6
+    home: https://github.com/martabal/qbittorrent-exporter
+    keywords:
+    - qbittorrent
+    - torrent
+    - prometheus
+    - exporter
+    - metrics
+    kubeVersion: '>=1.19.0-0'
+    maintainers:
+    - name: homeylab
+      url: https://github.com/homeylab
+    name: qbittorrent-exporter
+    sources:
+    - https://github.com/martabal/qbittorrent-exporter
+    - https://github.com/homeylab/helm-charts
+    type: application
+    urls:
+    - https://github.com/homeylab/helm-charts/releases/download/qbittorrent-exporter-1.2.1/qbittorrent-exporter-1.2.1.tgz
+    version: 1.2.1
+  - annotations:
+      artifacthub.io/changes: |
         - kind: security
           description: "serviceAccount.automount false now also sets automountServiceAccountToken on the pod spec, so it applies with an external ServiceAccount. Default rendering unchanged"
         - kind: fixed
@@ -2743,6 +2807,38 @@ entries:
     - https://github.com/homeylab/helm-charts/releases/download/qbittorrent-exporter-0.0.1/qbittorrent-exporter-0.0.1.tgz
     version: 0.0.1
   tdarr-exporter:
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: fixed
+          description: "the pod template no longer renders an empty annotations field when metrics are off or a ServiceMonitor is used. Default rendering unchanged"
+      artifacthub.io/license: MIT
+      artifacthub.io/links: |
+        - name: Chart Source
+          url: https://github.com/homeylab/helm-charts/tree/main/charts/tdarr-exporter
+    apiVersion: v2
+    appVersion: 3.1.1
+    created: "2027-01-01T02:03:38.398600605Z"
+    description: A Helm chart to export Prometheus metrics for Tdarr.
+    digest: 71fc65ad018b35c4e31e0ad15ac5ce309faabedfe7097b87e1cd4021ce3d550a
+    home: https://github.com/homeylab/tdarr-exporter
+    keywords:
+    - tdarr
+    - transcode
+    - prometheus
+    - exporter
+    - metrics
+    kubeVersion: '>=1.19.0-0'
+    maintainers:
+    - name: homeylab
+      url: https://github.com/homeylab
+    name: tdarr-exporter
+    sources:
+    - https://github.com/homeylab/tdarr-exporter
+    - https://github.com/homeylab/helm-charts
+    type: application
+    urls:
+    - https://github.com/homeylab/helm-charts/releases/download/tdarr-exporter-2.3.2/tdarr-exporter-2.3.2.tgz
+    version: 2.3.2
   - annotations:
       artifacthub.io/changes: |
         - kind: changed
@@ -3069,6 +3165,40 @@ entries:
     - https://github.com/homeylab/helm-charts/releases/download/tdarr-exporter-0.0.1/tdarr-exporter-0.0.1.tgz
     version: 0.0.1
   unpoller:
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: fixed
+          description: "the pod template no longer renders an empty annotations field when metrics are off or a ServiceMonitor is used. Default rendering unchanged"
+      artifacthub.io/license: MIT
+      artifacthub.io/links: |
+        - name: Chart Source
+          url: https://github.com/homeylab/helm-charts/tree/main/charts/unpoller
+    apiVersion: v2
+    appVersion: v3.3.1
+    created: "2027-01-01T02:03:38.579086076Z"
+    description: unpoller for unifi controller metrics
+    digest: 2c6844b0be972741828f63c7264e774484faf40a2d14f52926efdf3f418acc24
+    home: https://unpoller.com
+    icon: https://unpoller.com/img/logo.png
+    keywords:
+    - unpoller
+    - unifi
+    - ubiquiti
+    - prometheus
+    - exporter
+    - metrics
+    kubeVersion: '>=1.19.0-0'
+    maintainers:
+    - name: homeylab
+      url: https://github.com/homeylab
+    name: unpoller
+    sources:
+    - https://github.com/unpoller/unpoller
+    - https://github.com/homeylab/helm-charts
+    type: application
+    urls:
+    - https://github.com/homeylab/helm-charts/releases/download/unpoller-4.4.1/unpoller-4.4.1.tgz
+    version: 4.4.1
   - annotations:
       artifacthub.io/changes: |
         - kind: added
@@ -3682,4 +3812,4 @@ entries:
     urls:
     - https://github.com/homeylab/helm-charts/releases/download/v-rising-0.0.1/v-rising-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-31T12:06:13.327821886Z"
+generated: "2027-01-01T02:03:38.579452331Z"
