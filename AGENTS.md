@@ -11,9 +11,9 @@ Tasks are in `Taskfile.yml` ([go-task](https://taskfile.dev)); run `task --list`
 - **Subcharts:** in a fresh clone or worktree, run `task update-dep APP=<chart>` first for `bookstack` and `exportarr`, or `task verify` fails on missing dependencies.
 - **Install test:** run `task cluster-create`, then `task test APP=<chart>`, then `task cluster-delete`. Every checkout shares this k3d cluster, so if it already exists, ask before using or deleting it.
 
-`task test`, `deploy-local`, `dryrun-local` and `clean-local` can only reach that local cluster. Plain `kubectl` and `helm` commands use the current context, which may be a real cluster, so run them as `bash scripts/local/cluster.sh run kubectl ...`.
+`task test`, `deploy`, `dryrun` and `clean` can only reach that local cluster. Plain `kubectl` and `helm` commands use the current context, which may be a real cluster, so run them as `bash scripts/local/cluster.sh run kubectl ...`.
 
-**Don't run `task deploy-local` or `task clean-local` unless the user asks.** They use the user's own values and release. `task dryrun-local` and `task template-local` print credentials from `.local/values/`, so don't run those either.
+**Don't run `task deploy` or `task clean` unless the user asks.** They use the user's own values and release. `task dryrun` and `task template-local` print credentials from `.local/values/`, so don't run those either.
 
 ## Changing a chart
 
