@@ -25,6 +25,15 @@ mise install --locked     # install the tools and check them against mise.lock
 mise run helm-unittest    # install the helm-unittest plugin, replacing any other version
 ```
 
+You don't need every tool. These are enough for the [checks to run before a pull request](#contribution-workflow), along with Python 3 for `task check-links`:
+
+```bash
+mise install --locked helm task kubeconform helm-docs github:lycheeverse/lychee
+MISE_TASK_RUN_AUTO_INSTALL=false mise run helm-unittest    # otherwise mise installs the rest first
+```
+
+yamllint, yamale and pipx are only there for `ct lint`.
+
 Using mise is optional. You can install the tools yourself, but other versions can give different results from CI.
 
 | Tool | Purpose | Without mise |
