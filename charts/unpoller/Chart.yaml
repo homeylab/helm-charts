@@ -20,7 +20,7 @@ maintainers:
     url: https://github.com/homeylab
 
 # This is the chart version. SemVer: https://semver.org/
-version: 4.4.0
+version: 4.4.1
 
 # Application version (upstream image tag). Not SemVer-bound.
 # renovate: datasource=docker depName=ghcr.io/unpoller/unpoller
@@ -36,5 +36,5 @@ annotations:
     - name: Chart Source
       url: https://github.com/homeylab/helm-charts/tree/main/charts/unpoller
   artifacthub.io/changes: |
-    - kind: added
-      description: "volumes and volumeMounts passthroughs, so a self-signed Unifi controller CA can be mounted and verify_ssl set true instead of leaving verification off. Default rendering unchanged"
+    - kind: fixed
+      description: "the pod template no longer renders an empty annotations field when metrics are off or a ServiceMonitor is used. Default rendering unchanged"

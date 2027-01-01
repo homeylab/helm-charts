@@ -18,7 +18,7 @@ maintainers:
     url: https://github.com/homeylab
 
 # This is the chart version. SemVer: https://semver.org/
-version: 2.3.1
+version: 2.3.2
 
 # Application version (upstream image tag). Not SemVer-bound.
 # renovate: datasource=docker depName=homeylab/tdarr-exporter
@@ -34,5 +34,5 @@ annotations:
     - name: Chart Source
       url: https://github.com/homeylab/helm-charts/tree/main/charts/tdarr-exporter
   artifacthub.io/changes: |
-    - kind: changed
-      description: "exporter updated to 3.1.1, which is built with Go 1.27.5 and newer libraries. Metrics and settings are unchanged"
+    - kind: fixed
+      description: "the pod template no longer renders an empty annotations field when metrics are off or a ServiceMonitor is used. Default rendering unchanged"
