@@ -80,12 +80,12 @@ Every task takes the target chart as `APP=<chart>`, e.g. `task verify APP=bookst
 | `task cluster-create` | create the local k3d cluster, no `APP=` |
 | `task cluster-delete` | delete it, with its network, volume and this checkout's kubeconfig, no `APP=` |
 | `task test APP=<chart>` | `ct install` against `ci/*-values.yaml`, then an upgrade from `main`'s version |
-| `task local-template APP=<chart>` | render with your `.local/values/<chart>.yaml` |
+| `task template-local APP=<chart>` | render with your `.local/values/<chart>.yaml` |
 | `task dryrun-local APP=<chart>` | `helm upgrade --install --dry-run=client` with local values |
 | `task deploy-local APP=<chart>` | install/upgrade with local values into namespace `local-<chart>` |
 | `task clean-local APP=<chart>` | delete the local release and its namespace |
 
-These tasks, except `local-template`, only ever use the local cluster, even if your shell points at another one. [`scripts/local/cluster.sh`](scripts/local/cluster.sh) makes sure of that, so a new task that talks to a cluster must go through it too. `deploy-local`, `dryrun-local` and `local-template` read your credentialed, gitignored `.local/values/<chart>.yaml`.
+These tasks, except `template-local`, only ever use the local cluster, even if your shell points at another one. [`scripts/local/cluster.sh`](scripts/local/cluster.sh) makes sure of that, so a new task that talks to a cluster must go through it too. `deploy-local`, `dryrun-local` and `template-local` read your credentialed, gitignored `.local/values/<chart>.yaml`.
 
 Docker must be running:
 

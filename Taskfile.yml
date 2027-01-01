@@ -139,7 +139,7 @@ tasks:
     cmds:
       - bash scripts/local/cluster.sh delete
 
-  local-template:
+  template-local:
     desc: Render a chart with local values (APP=<chart>)
     requires:
       vars: [APP]
