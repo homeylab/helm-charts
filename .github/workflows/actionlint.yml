@@ -33,6 +33,7 @@ jobs:
 
       # Versions are in mise.toml, checksums in mise.lock. shellcheck is installed too, so actionlint
       # lints `run:` blocks with the pinned version and not the one on the runner image.
+      # actionlint doesn't look at scripts/, so shellcheck also runs on those below.
       - name: Install tools
         uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
         with:
@@ -42,3 +43,7 @@ jobs:
 
       - name: Run actionlint
         run: actionlint -color
+
+      - name: Run shellcheck on scripts
+        if: '!cancelled()'
+        run: shellcheck scripts/*/*.sh

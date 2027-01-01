@@ -1,0 +1,2 @@
+# Charts with a hand-written README.md. helm-docs would overwrite it.
+charts/nut-exporter

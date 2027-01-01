@@ -1,14 +1,9 @@
 name: CI tooling
 permissions: {}
 
-# The static validation tier lives outside `chart-dirs: [charts]`, so `ct list-changed`
-# returns nothing for a PR that only edits it and every step in ci.yml skips. `ct lint`
-# is no help either — with no changed charts it prints "All charts linted successfully"
-# and exits 0 on zero work. A typo in kubeconform.sh would merge green.
-#
-# The same blind spot covers the chart-side inputs `ct` cannot see: the helmignored
-# `ci/` overlays and `tests/` suites. On a PR that touches only those, ci.yml's job is
-# the one that does no work, and this one runs every unit suite in the fleet.
+# The only place CI runs the unit tests and kubeconform. They cover every chart, not just the
+# changed ones, because `ct` in ci.yml can't see changes to scripts/ or to a chart's `ci/` and
+# `tests/` folders. A broken kubeconform.sh or test suite would otherwise merge green.
 #
 # Runs on every PR, deliberately unfiltered, because this is a required status check.
 # A path-filtered check can never be required: PRs that miss the filter never report it,
@@ -50,9 +45,8 @@ jobs:
       - name: Install helm-unittest plugin
         run: mise run helm-unittest
 
-      # Both commands ct runs via `additional-commands`, over every chart including the two
-      # ct.yaml excludes from install. Chart.lock is gitignored, so umbrellas need
-      # `dependency update` (build has no lock to read).
+      # Chart.lock is gitignored, so umbrellas need `dependency update` (build has no lock to read).
+      # --strict fails on a misspelled field in a test, which is otherwise ignored.
       - name: Run unittest + kubeconform on every chart
         run: |
           fail=0
@@ -62,7 +56,7 @@ jobs:
             if grep -q '^dependencies:' "${chart}Chart.yaml"; then
               helm dependency update "$chart" || { fail=1; echo "::endgroup::"; continue; }
             fi
-            helm unittest "$chart" || fail=1
+            helm unittest --strict "$chart" || fail=1
             bash scripts/ci/kubeconform.sh "$chart" || fail=1
             echo "::endgroup::"
           done
@@ -72,7 +66,14 @@ jobs:
       # independent of it, and one report per push beats two round trips.
       - name: Check generated READMEs are current
         if: '!cancelled()'
-        run: bash scripts/ci/helm-docs-drift.sh
+        run: |
+          helm-docs --chart-search-root=charts --log-level warning
+          # git diff ignores untracked files, so a README nobody committed would pass.
+          git add --intent-to-add -- 'charts/*/README.md'
+          if ! git diff --exit-code -- 'charts/*/README.md'; then
+            echo "::error::A generated README.md is out of date. Run 'task docs' and commit the result."
+            exit 1
+          fi
 
       # Dangling in-page anchors and relative links are invisible on GitHub and
       # silently dropped by ArtifactHub — see the script header.

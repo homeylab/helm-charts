@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   lint-test:
-    name: Lint and unit-test changed charts
+    name: Lint and install changed charts
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -33,9 +33,6 @@ jobs:
         with:
           version: v2026.12.21
           cache: false
-
-      - name: Install helm-unittest plugin
-        run: mise run helm-unittest
 
       # A PR that changes only this workflow, the ct config or the tool versions changes no chart, so
       # ct would do no work and report green, and a broken tool update would first fail on an
@@ -60,7 +57,7 @@ jobs:
             echo "No charts or CI setup changed."
           fi
 
-      - name: Lint (version gate + yamllint/yamale + unittest + kubeconform)
+      - name: Lint (version gate + yamllint/yamale)
         if: steps.select.outputs.run == 'true'
         env:
           # ct reads its options from CT_* too, and ignores empty ones. Naming charts turns off
