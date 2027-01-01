@@ -55,8 +55,7 @@ tasks:
 
   actionlint:
     desc: Lint the GitHub Actions workflows and the shell scripts (repo-wide, no APP)
-    # Mirrors .github/workflows/actionlint.yml. Without shellcheck installed, actionlint
-    # skips the `run:` blocks and you get a weaker check than CI.
+    # Mirrors .github/workflows/actionlint.yml.
     cmds:
       - actionlint -color
       - shellcheck scripts/*/*.sh
