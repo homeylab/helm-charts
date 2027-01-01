@@ -68,11 +68,11 @@ tasks:
       - '{{.ON_LOCAL_CLUSTER}} ct install --config .github/ct/ct.yaml --charts {{.CHART_DIR}}/{{.APP}}'
 
   template:
-    desc: Render a chart's templates (APP=<chart>)
+    desc: Render a chart's templates, with the chart's defaults or your own values (APP=<chart> [VALUES=<file>])
     requires:
       vars: [APP]
     cmds:
-      - helm template {{.APP}} {{.CHART_DIR}}/{{.APP}} --debug
+      - helm template {{.APP}} {{.CHART_DIR}}/{{.APP}} {{if .VALUES}}-f "{{.VALUES}}" {{end}}--debug
 
   kubeconform:
     desc: Validate rendered manifests against k8s + CRD schemas (APP=<chart>)
@@ -138,13 +138,6 @@ tasks:
     desc: Delete the local k3d cluster and its kubeconfig (no APP)
     cmds:
       - bash scripts/local/cluster.sh delete
-
-  template-local:
-    desc: Render a chart with local values (APP=<chart>)
-    requires:
-      vars: [APP]
-    cmds:
-      - helm template {{.APP}} {{.CHART_DIR}}/{{.APP}} -f {{.LOCAL_VALUES_DIR}}/{{.APP}}.yaml --debug
 
   deploy:
     desc: Install or upgrade a chart with local values, on the local k3d cluster only (APP=<chart>)
