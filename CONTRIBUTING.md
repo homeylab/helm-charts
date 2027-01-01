@@ -47,7 +47,7 @@ Using mise is optional. You can install the tools yourself, but other versions c
 | [chart-testing](https://github.com/helm/chart-testing) (`ct`) | lint charts and install them on a real cluster | `ct lint` also needs `yamllint` and `yamale` |
 | [k3d](https://k3d.io/) + `kubectl` | the local cluster that `test`, `deploy`, `dryrun` and `clean` use | also needs Docker |
 | [kind](https://kind.sigs.k8s.io/) | the cluster CI installs charts on | not needed locally |
-| [actionlint](https://github.com/rhysd/actionlint) (+ [shellcheck](https://www.shellcheck.net/)) | lint the GitHub Actions workflows | |
+| [actionlint](https://github.com/rhysd/actionlint) (+ [shellcheck](https://www.shellcheck.net/)) | lint the GitHub Actions workflows and shell scripts | |
 
 To change a version, edit `mise.toml`, run `mise lock` and commit both files. Renovate does the same for new releases. It puts them in one pull request, except kubectl and lychee.
 
@@ -65,13 +65,12 @@ Every task takes the target chart as `APP=<chart>`, e.g. `task verify APP=bookst
 | --- | --- |
 | `task lint APP=<chart>` | `helm lint` |
 | `task kubeconform APP=<chart>` | `scripts/ci/kubeconform.sh` — rendered manifests against k8s + CRD schemas (k8s `1.37.0`, override with `K8S_VERSION=`) |
-| `task unittest APP=<chart>` | `helm unittest` |
+| `task unittest APP=<chart>` | `helm unittest --strict`, which fails on a misspelled field in a test |
 | **`task verify APP=<chart>`** | **`lint` + `kubeconform` + `unittest`** — run before every commit. CI [checks more](#continuous-integration). |
 | `task template APP=<chart>` | `helm template … --debug` with the chart's defaults; add `VALUES=<file>` to use your own values |
-| `task docs APP=<chart>` | regenerate `README.md` via helm-docs |
-| `task docs-drift` | fail if any generated `README.md` is stale — repo-wide, no `APP=`, never edits the tree |
+| `task docs` | regenerate every `README.md` via helm-docs — repo-wide, no `APP=`; `.helmdocsignore` protects hand-written ones |
 | `task check-links` | markdown anchors and cross-file links — repo-wide, no `APP=` |
-| `task actionlint` | `actionlint` over `.github/workflows/` — repo-wide, no `APP=` |
+| `task actionlint` | `actionlint` over `.github/workflows/` and `shellcheck` over `scripts/` — repo-wide, no `APP=` |
 
 `bookstack` and `exportarr` have subcharts, which are gitignored. Run `task update-dep APP=<chart>` once in a fresh clone or worktree, or `task verify` fails on missing dependencies.
 
@@ -182,9 +181,9 @@ Most charts ship `templates/tests/test-connection.yaml` — a Pod annotated `hel
 
 1. **Branch** off `main`, with an issue/ticket number if there is one.
 2. **Change** `charts/<chart>/`; update the `# --` comments if you touched `values.yaml`.
-3. **Regenerate docs** if `values.yaml`, `Chart.yaml` or `README.md.gotmpl` changed: `task docs APP=<chart>`.
+3. **Regenerate docs** if `values.yaml`, `Chart.yaml` or `README.md.gotmpl` changed: `task docs`.
 4. **Bump the chart `version`** in `Chart.yaml` — without it the release is silently skipped.
-5. **Run the checks**: `task verify APP=<chart>`, then `task docs-drift` and `task check-links`.
+5. **Run the checks**: `task verify APP=<chart>`, then `task check-links`.
 6. **Optionally** `task test APP=<chart>` and/or `task deploy APP=<chart>` on the [local cluster](#local-cluster) for behavior the static gate can't prove. Run `task cluster-delete` after.
 7. **Open a PR** against `main`. CI blocks merge until it passes.
 
@@ -213,9 +212,9 @@ If no chart changed but `ci.yml`, `.github/ct/**`, `mise.toml` or `mise.lock` di
 
 Its **`Lint and unit-test changed charts`** check is required by the repository's rulesets.
 
-**[`ci-tooling.yml`](.github/workflows/ci-tooling.yml)** — `helm unittest` + `scripts/ci/kubeconform.sh` against **every** chart, plus the README drift and link checks (`task docs-drift`, `task check-links`); no `ct`, no kind, a handful of seconds. It exists because `ct` only looks under `chart-dirs: [charts]`: a PR that edits only `scripts/ci/**` changes no chart, so every step above skips. The same blind spot covers the helmignored chart-side inputs `charts/*/ci/kubeconform-overlay.yaml` and `charts/*/tests/**`.
+**[`ci-tooling.yml`](.github/workflows/ci-tooling.yml)** — `helm unittest` + `scripts/ci/kubeconform.sh` against **every** chart, plus the README check (it runs the same command as `task docs` and fails if a README changes) and the link checks (`task check-links`); no `ct`, no kind, a handful of seconds. It exists because `ct` only looks under `chart-dirs: [charts]`: a PR that edits only `scripts/ci/**` changes no chart, so every step above skips. The same blind spot covers the helmignored chart-side inputs `charts/*/ci/kubeconform-overlay.yaml` and `charts/*/tests/**`.
 
-**[`actionlint.yml`](.github/workflows/actionlint.yml)** — type-checks the workflows, so a typo'd `uses:`, undefined context property or bad `if:` fails here instead of during a release. Mirrored by `task actionlint`; install `shellcheck` alongside actionlint, since it is picked up automatically to lint `run:` blocks.
+**[`actionlint.yml`](.github/workflows/actionlint.yml)** — type-checks the workflows, so a typo'd `uses:`, undefined context property or bad `if:` fails here instead of during a release. Mirrored by `task actionlint`; install `shellcheck` alongside actionlint, since it is picked up automatically to lint `run:` blocks. The same job runs `shellcheck` on `scripts/`.
 
 ### Why every PR runs all three
 
@@ -264,7 +263,7 @@ Don't add `artifacthub.io/changes`, or chart, app or subchart versions in a READ
 
 ## Gotchas
 
-- **`README.md` is generated — never hand-edit it.** Edit `README.md.gotmpl`, run `task docs APP=<chart>`. Value-table rows come from the `# --` comments in `values.yaml`. CI regenerates and diffs, so a forgotten run fails the build.
+- **`README.md` is generated — never hand-edit it.** Edit `README.md.gotmpl`, run `task docs`. Value-table rows come from the `# --` comments in `values.yaml`. CI regenerates and diffs, so a forgotten run fails the build.
 - **Every link in a chart README must be absolute or an in-page anchor.** ArtifactHub renders only the packaged `README.md` and drops relative links silently - the text stays, the href does not, and a relative image renders as nothing. Cross-file links use the full `https://github.com/homeylab/helm-charts/blob/main/…` URL; `task check-links` enforces it, along with in-page anchors, which break the moment a heading moves to another file.
 - **Chart `version` must bump or the release is silently skipped.**
 - **After changing a subchart version in `Chart.yaml`, run `task update-dep APP=<chart>` before `task verify`.** Otherwise it tests the old copy in `charts/` and still passes.

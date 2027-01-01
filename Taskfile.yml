@@ -54,11 +54,11 @@ tasks:
       - helm lint {{.CHART_DIR}}/{{.APP}}
 
   actionlint:
-    desc: Lint the GitHub Actions workflows (repo-wide, no APP)
-    # Mirrors .github/workflows/actionlint.yml. Without shellcheck installed, actionlint
-    # skips the `run:` blocks and you get a weaker check than CI.
+    desc: Lint the GitHub Actions workflows and the shell scripts (repo-wide, no APP)
+    # Mirrors .github/workflows/actionlint.yml.
     cmds:
       - actionlint -color
+      - shellcheck scripts/*/*.sh
 
   test:
     desc: Run chart-testing install for a chart, on the local k3d cluster only (APP=<chart>)
@@ -88,7 +88,7 @@ tasks:
     requires:
       vars: [APP]
     cmds:
-      - helm unittest {{.CHART_DIR}}/{{.APP}}
+      - helm unittest --strict {{.CHART_DIR}}/{{.APP}}
 
   verify:
     desc: Local gate — lint + kubeconform + unittest (APP=<chart>)
@@ -103,26 +103,10 @@ tasks:
         vars: { APP: '{{.APP}}' }
 
   docs:
-    desc: Regenerate a chart's README from README.md.gotmpl via helm-docs (APP=<chart>)
-    # Scoped to a single chart on purpose: charts without a README.md.gotmpl would
-    # be overwritten with helm-docs' default template, clobbering hand-written READMEs.
-    # Scoping alone only prevents *incidental* regeneration — a direct APP=<chart>
-    # invocation still clobbers — so refuse outright when the chart has no template.
-    requires:
-      vars: [APP]
-    # Also catches an APP set to the empty string, which `requires` lets through
-    # and which would point helm-docs at charts/ and regenerate the whole fleet.
-    preconditions:
-      - sh: test -f "{{.CHART_DIR}}/{{.APP}}/README.md.gotmpl"
-        msg: "no README.md.gotmpl at {{.CHART_DIR}}/{{.APP}} - either no such chart, or its README is hand-written and must not be overwritten"
+    desc: Regenerate every chart's README from README.md.gotmpl via helm-docs (no APP)
+    # .helmdocsignore lists the charts whose README is hand-written.
     cmds:
-      - helm-docs --chart-search-root {{.CHART_DIR}}/{{.APP}}
-
-  docs-drift:
-    desc: Fail if any generated README.md is stale (fleet-wide, mirrors CI)
-    # Regenerates into a throwaway copy, so unlike `docs` this never edits the tree.
-    cmds:
-      - bash scripts/ci/helm-docs-drift.sh
+      - helm-docs --chart-search-root={{.CHART_DIR}} --log-level warning
 
   check-links:
     desc: Validate markdown anchors and cross-file links (fleet-wide, mirrors CI)

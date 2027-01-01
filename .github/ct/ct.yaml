@@ -22,6 +22,7 @@ helm-extra-args: --timeout 600s
 # until the chart itself changes. Matches prometheus-community/helm-charts.
 use-helmignore: true
 # ct runs these as bare argv per changed chart (NO shell — no pipes). {{ .Path }} = chart dir.
+# --strict fails on a misspelled field in a test, which is otherwise ignored.
 additional-commands:
-  - "helm unittest {{ .Path }}"
+  - "helm unittest --strict {{ .Path }}"
   - "bash scripts/ci/kubeconform.sh {{ .Path }}"

@@ -62,7 +62,7 @@ jobs:
             if grep -q '^dependencies:' "${chart}Chart.yaml"; then
               helm dependency update "$chart" || { fail=1; echo "::endgroup::"; continue; }
             fi
-            helm unittest "$chart" || fail=1
+            helm unittest --strict "$chart" || fail=1
             bash scripts/ci/kubeconform.sh "$chart" || fail=1
             echo "::endgroup::"
           done
@@ -72,7 +72,14 @@ jobs:
       # independent of it, and one report per push beats two round trips.
       - name: Check generated READMEs are current
         if: '!cancelled()'
-        run: bash scripts/ci/helm-docs-drift.sh
+        run: |
+          helm-docs --chart-search-root=charts --log-level warning
+          # git diff ignores untracked files, so a README nobody committed would pass.
+          git add --intent-to-add -- 'charts/*/README.md'
+          if ! git diff --exit-code -- 'charts/*/README.md'; then
+            echo "::error::A generated README.md is out of date. Run 'task docs' and commit the result."
+            exit 1
+          fi
 
       # Dangling in-page anchors and relative links are invisible on GitHub and
       # silently dropped by ArtifactHub — see the script header.
