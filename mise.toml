@@ -14,7 +14,7 @@ kind = "0.33.0"
 kubeconform = "0.8.0"
 # Keep within one minor version of both kind's default Kubernetes version and the k3s version in
 # scripts/local/k3d.yaml.
-kubectl = "1.37.1"
+kubectl = "1.38.0"
 # The default glibc build needs glibc 2.38, which Debian 12 doesn't have.
 "github:lycheeverse/lychee" = { version = "0.24.2", version_prefix = "lychee-v", libc = "musl" }
 pipx = "1.22.0"
