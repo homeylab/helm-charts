@@ -3,7 +3,7 @@
 apiVersion: k3d.io/v1alpha5
 kind: Simple
 metadata:
-  name: helm-charts # scripts/local/cluster.sh uses this name too
+  name: homeylab-helm-charts # scripts/local/cluster.sh uses this name too
 servers: 1
 # The version the maintainer's own cluster runs, so update it when that one is upgraded. CI's kind
 # cluster covers a newer version.
@@ -11,8 +11,8 @@ image: rancher/k3s:v1.36.8-k3s1
 kubeAPI:
   hostIP: 127.0.0.1
 ports:
-  # Ingress (traefik), at http://<name>.localhost:8081
-  - port: 127.0.0.1:8081:80
+  # Ingress (traefik), at http://<name>.localhost:18081
+  - port: 127.0.0.1:18081:80
     nodeFilters:
       - loadbalancer
 options:

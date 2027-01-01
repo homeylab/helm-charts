@@ -103,11 +103,11 @@ export KUBECONFIG="$PWD/.local/k3d/kubeconfig"
 
 #### Open a chart in a browser
 
-The cluster includes the traefik ingress controller, on port 8081 of your computer only. Use a host that ends in `.localhost`, which Chrome, Edge and Firefox send to your own computer without any DNS setup. If your browser can't find it, as in some versions of Safari, add `127.0.0.1 wiki.localhost` to `/etc/hosts`. For example, in `.local/values/bookstack.yaml`:
+The cluster includes the traefik ingress controller, on port 18081 of your computer only. Use a host that ends in `.localhost`, which Chrome, Edge and Firefox send to your own computer without any DNS setup. If your browser can't find it, as in some versions of Safari, add `127.0.0.1 wiki.localhost` to `/etc/hosts`. For example, in `.local/values/bookstack.yaml`:
 
 ```yaml
 config:
-  appUrl: http://wiki.localhost:8081    # must include the port
+  appUrl: http://wiki.localhost:18081    # must include the port
 ingress:
   enabled: true
   className: traefik
@@ -122,7 +122,7 @@ mariadb:
     password: local-pass
 ```
 
-Run `task update-dep APP=bookstack` and `task deploy-local APP=bookstack`, wait a minute or two for it to start, then open <http://wiki.localhost:8081>. On WSL, a browser on Windows works too.
+Run `task update-dep APP=bookstack` and `task deploy-local APP=bookstack`, wait a minute or two for it to start, then open <http://wiki.localhost:18081>. On WSL, a browser on Windows works too.
 
 Heavy charts (`bookstack`, `v-rising`) need a few minutes to reach Ready. `ct.yaml` sets a 600s Helm timeout for local runs and CI.
 

@@ -9,7 +9,7 @@ set -euo pipefail
 
 unset CDPATH # it can make `cd` print, which would end up in root
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-name=helm-charts # same as in k3d.yaml
+name=homeylab-helm-charts # same as in k3d.yaml
 state="$root/.local/k3d"
 
 # k3d needs this too: `k3d cluster delete` rewrites the file KUBECONFIG points to.
