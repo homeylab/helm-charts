@@ -18,11 +18,11 @@ maintainers:
     url: https://github.com/homeylab
 
 # This is the chart version. SemVer: https://semver.org/
-version: 1.2.2
+version: 1.2.3
 
 # Application version (upstream image tag). Not SemVer-bound.
 # renovate: datasource=docker depName=ghcr.io/martabal/qbittorrent-exporter
-appVersion: "v2.0.1"
+appVersion: "v2.0.4"
 
 # Minimum supported Kubernetes version. The -0 suffix matches managed distros'
 # prerelease-style versions (e.g. v1.28.3-gke.x).
