@@ -1416,6 +1416,52 @@ entries:
   exportarr:
   - annotations:
       artifacthub.io/changes: |
+        - kind: fixed
+          description: "the pod template no longer renders an empty annotations field when metrics are off or a ServiceMonitor is used. Default rendering unchanged"
+        - kind: fixed
+          description: "optional qbittorrent-exporter and tdarr-exporter subcharts updated to 1.2.1 and 2.3.2, which have the same fix. Only affects installs that enable them"
+      artifacthub.io/images: |
+        - name: exportarr
+          image: ghcr.io/onedr0p/exportarr:v2.3.0
+      artifacthub.io/license: MIT
+      artifacthub.io/links: |
+        - name: Chart Source
+          url: https://github.com/homeylab/helm-charts/tree/main/charts/exportarr
+    apiVersion: v2
+    appVersion: v2.3.0
+    created: "2027-01-01T02:16:48.796832535Z"
+    dependencies:
+    - condition: qbittorrent-exporter.enabled
+      name: qbittorrent-exporter
+      repository: oci://registry-1.docker.io/homeylabcharts
+      version: 1.2.1
+    - condition: tdarr-exporter.enabled
+      name: tdarr-exporter
+      repository: oci://registry-1.docker.io/homeylabcharts
+      version: 2.3.2
+    description: A Helm Chart to export Prometheus metrics for Arr applications.
+    digest: 9d84ebbe618700c45df260dcc254873aa99d226c3cbb9c984751eb38dffc4cf3
+    home: https://github.com/onedr0p/exportarr
+    keywords:
+    - exportarr
+    - arr
+    - prometheus
+    - exporter
+    - metrics
+    kubeVersion: '>=1.19.0-0'
+    maintainers:
+    - name: homeylab
+      url: https://github.com/homeylab
+    name: exportarr
+    sources:
+    - https://github.com/onedr0p/exportarr
+    - https://github.com/homeylab/helm-charts
+    type: application
+    urls:
+    - https://github.com/homeylab/helm-charts/releases/download/exportarr-4.5.2/exportarr-4.5.2.tgz
+    version: 4.5.2
+  - annotations:
+      artifacthub.io/changes: |
         - kind: changed
           description: "optional tdarr-exporter subchart updated to 2.3.1 (exporter 3.1.1), which is built with Go 1.27.5 and newer libraries. Only affects installs with tdarr-exporter.enabled"
       artifacthub.io/images: |
@@ -3812,4 +3858,4 @@ entries:
     urls:
     - https://github.com/homeylab/helm-charts/releases/download/v-rising-0.0.1/v-rising-0.0.1.tgz
     version: 0.0.1
-generated: "2027-01-01T02:03:38.579452331Z"
+generated: "2027-01-01T02:16:48.797228875Z"
