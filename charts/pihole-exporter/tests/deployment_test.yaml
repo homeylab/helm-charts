@@ -90,6 +90,31 @@ tests:
           path: spec.template.metadata.annotations["prometheus.io/scrape"]
           value: "true"
 
+  - it: omits pod annotations entirely when metrics are off and none are set
+    set:
+      metrics.enabled: false
+    asserts:
+      - exists: { path: spec.template.metadata.labels }
+      - notExists: { path: spec.template.metadata.annotations }
+
+  - it: omits pod annotations entirely when a ServiceMonitor is used and none are set
+    set:
+      metrics.serviceMonitor.enabled: true
+    asserts:
+      - exists: { path: spec.template.metadata.labels }
+      - notExists: { path: spec.template.metadata.annotations }
+
+  - it: keeps only podAnnotations when metrics are off
+    set:
+      metrics.enabled: false
+      podAnnotations:
+        first-annotation: one
+        second-annotation: two
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations
+          value: { first-annotation: one, second-annotation: two }
+
   # updateStrategy is a `with` block with a NON-empty default, so losing it
   # does not omit a feature - it silently flips the workload to RollingUpdate.
   - it: keeps the Recreate update strategy by default
