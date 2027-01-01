@@ -1,5 +1,6 @@
 # For local testing or deploys
 .local/
+# Kubeconfig copies hold credentials
 kube_config
 
 # Chart dependencies

@@ -14,6 +14,8 @@ check-version-increment: true
 # itself. Catches changes Kubernetes rejects on a live release, such as an immutable field.
 # Skipped for a major version bump, and if main's version doesn't install.
 upgrade: true
+# Heavy charts (bookstack, v-rising) need longer than Helm's 5m default to become Ready.
+helm-extra-args: --timeout 600s
 # Respect each chart's .helmignore when deciding which charts changed. The .helmignore
 # files exclude ci/ and tests/, so test-only edits neither ship in the package nor force
 # a version bump + release. Tradeoff: a test-only edit gets no lint/unittest/install run

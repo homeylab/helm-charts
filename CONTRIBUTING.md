@@ -19,17 +19,15 @@ A monorepo of independent Helm charts under `charts/<chart>/`, each wrapping one
 
 | Tool | Purpose | Install |
 | --- | --- | --- |
-| [Helm](https://helm.sh/docs/intro/install/) 3 | render/lint/package charts | `helm` |
+| [Helm](https://helm.sh/docs/intro/install/) 4 | render/lint/package charts | `helm` - CI uses `v4.3.3` |
 | [go-task](https://taskfile.dev/installation/) | task runner (all commands below) | `task` |
-| [helm-unittest](https://github.com/helm-unittest/helm-unittest) | template unit tests | `helm plugin install https://github.com/helm-unittest/helm-unittest` |
+| [helm-unittest](https://github.com/helm-unittest/helm-unittest) | template unit tests | `helm plugin install https://github.com/helm-unittest/helm-unittest --version 1.1.1 --verify=false` - the version CI uses; Helm 4 can't verify a plugin installed from git |
 | [helm-docs](https://github.com/norwoodj/helm-docs) | generate `README.md` from templates | a [pinned release binary](https://github.com/norwoodj/helm-docs/releases) - CI uses `v1.16.1`, and `go install` builds render version-dependent template helpers differently |
 | [kubeconform](https://github.com/yannh/kubeconform) | validate rendered manifests | `kubeconform` |
 | [lychee](https://github.com/lycheeverse/lychee) | resolve markdown links and anchors | a [pinned release binary](https://github.com/lycheeverse/lychee/releases) - CI uses `v0.24.2`; take the `musl` build if your glibc is older than 2.38 |
 | [chart-testing](https://github.com/helm/chart-testing) (`ct`) | install charts on a real cluster | `ct` |
 | [kind](https://kind.sigs.k8s.io/) + `kubectl` | local cluster for `ct` / `deploy-local` | `kind`, `kubectl` |
 | [actionlint](https://github.com/rhysd/actionlint) (+ [shellcheck](https://www.shellcheck.net/)) | lint the GitHub Actions workflows | `actionlint`, `shellcheck` |
-
-A [`.devcontainer`](.devcontainer/) that builds a chart-testing image with the whole toolchain is provided if you prefer a container. Its Dockerfile copies `.devcontainer/kube_config` (gitignored) to `~/.kube/config` at build time — drop a copy of your kubectl config there first.
 
 Every task takes the target chart as `APP=<chart>`, e.g. `task verify APP=bookstack`. Run `task --list` to see all targets.
 
@@ -42,7 +40,7 @@ Every task takes the target chart as `APP=<chart>`, e.g. `task verify APP=bookst
 | Task | Runs |
 | --- | --- |
 | `task lint APP=<chart>` | `helm lint` |
-| `task kubeconform APP=<chart>` | `scripts/ci/kubeconform.sh` — rendered manifests against k8s + CRD schemas (k8s `1.30.0`, override with `K8S_VERSION=`) |
+| `task kubeconform APP=<chart>` | `scripts/ci/kubeconform.sh` — rendered manifests against k8s + CRD schemas (k8s `1.37.0`, override with `K8S_VERSION=`) |
 | `task unittest APP=<chart>` | `helm unittest` |
 | **`task verify APP=<chart>`** | **`lint` + `kubeconform` + `unittest`** — run before every commit. CI [checks more](#continuous-integration). |
 | `task template APP=<chart>` | `helm template … --debug` |
@@ -75,7 +73,7 @@ kind delete cluster --name ct-test      # also drops its kubeconfig entries
 unset KUBECONFIG
 ```
 
-Heavy charts (`bookstack`, `v-rising`) need a few minutes to reach Ready — add `--helm-extra-args "--timeout 600s"` if you invoke `ct` directly.
+Heavy charts (`bookstack`, `v-rising`) need a few minutes to reach Ready. `ct.yaml` sets a 600s Helm timeout for local runs and CI.
 
 ### Package / release — mostly CI, available locally
 
@@ -161,7 +159,7 @@ Three workflows run on a PR to `main`.
 
 If no chart changed but `ci.yml` or `.github/ct/**` did, all three run on `tdarr-exporter` without the version check, so a tool update gets a real test.
 
-Its **`Lint and unit-test changed charts`** check is required via branch protection.
+Its **`Lint and unit-test changed charts`** check is required by the repository's rulesets.
 
 **[`ci-tooling.yml`](.github/workflows/ci-tooling.yml)** — `helm unittest` + `scripts/ci/kubeconform.sh` against **every** chart, plus the README drift and link checks (`task docs-drift`, `task check-links`); no `ct`, no kind, a handful of seconds. It exists because `ct` only looks under `chart-dirs: [charts]`: a PR that edits only `scripts/ci/**` changes no chart, so every step above skips. The same blind spot covers the helmignored chart-side inputs `charts/*/ci/kubeconform-overlay.yaml` and `charts/*/tests/**`.
 
@@ -169,7 +167,7 @@ Its **`Lint and unit-test changed charts`** check is required via branch protect
 
 ### Why every PR runs all three
 
-All three are required contexts on `main` — `Lint and unit-test changed charts`, `Validate the static tier against every chart`, `Lint workflow files` — and none carries a `paths:` filter, deliberately. A path-filtered check never reports on PRs that miss the filter, so branch protection would wait on it forever. The cost of that is a docs-only PR running the lot: `ci.yml` finds no changed chart or CI setup, skips its lint/install steps and reports green in under a minute, while the other two do their (cheap, cluster-free) work in full.
+All three are required contexts on `main` — `Lint and unit-test changed charts`, `Validate the static tier against every chart`, `Lint workflow files` — and none carries a `paths:` filter, deliberately. A path-filtered check never reports on PRs that miss the filter, so the rulesets would wait on it forever. The cost of that is a docs-only PR running the lot: `ci.yml` finds no changed chart or CI setup, skips its lint/install steps and reports green in under a minute, while the other two do their (cheap, cluster-free) work in full.
 
 One consequence to know about: **retargeting a PR's base branch does not start a run.** A stacked PR whose base is auto-retargeted to `main` when the parent merges reports no checks at all, and stays unmergeable until you push to it — rebase onto `main` and force-push.
 
