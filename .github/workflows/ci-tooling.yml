@@ -39,46 +39,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Helm
-        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+      # Versions are in mise.toml, checksums in mise.lock. No cache: mise doesn't check restored tools
+      # against the lockfile, and a fresh install takes seconds.
+      - name: Install tools
+        uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
         with:
-          # renovate: datasource=github-releases depName=helm/helm
-          version: v4.3.3
+          version: v2026.12.21
+          cache: false
 
       - name: Install helm-unittest plugin
-        env:
-          # renovate: datasource=github-releases depName=helm-unittest/helm-unittest
-          UNITTEST_VERSION: v1.3.0
-        # Helm 4 verifies plugin sources by default; unsigned git installs need --verify=false
-        run: helm plugin install https://github.com/helm-unittest/helm-unittest --version "${UNITTEST_VERSION#v}" --verify=false
-
-      - name: Install helm-docs
-        env:
-          # renovate: datasource=github-releases depName=norwoodj/helm-docs
-          HELM_DOCS_VERSION: v1.16.1
-        # Pinned because the value table's formatting is version-dependent: an
-        # unpinned binary makes "is the README stale?" depend on who ran it last.
-        run: |
-          curl -fsSL "https://github.com/norwoodj/helm-docs/releases/download/${HELM_DOCS_VERSION}/helm-docs_${HELM_DOCS_VERSION#v}_Linux_x86_64.tar.gz" \
-            | sudo tar -xz -C /usr/local/bin helm-docs
-
-      - name: Install lychee
-        env:
-          # renovate: datasource=github-releases depName=lycheeverse/lychee
-          LYCHEE_VERSION: v0.24.2
-        # musl build: statically linked, so it runs on older glibc too and the
-        # tool table in CONTRIBUTING can point contributors at the same binary.
-        run: |
-          curl -fsSL "https://github.com/lycheeverse/lychee/releases/download/lychee-${LYCHEE_VERSION}/lychee-x86_64-unknown-linux-musl.tar.gz" \
-            | sudo tar -xz -C /usr/local/bin --strip-components=1 lychee-x86_64-unknown-linux-musl/lychee
-
-      - name: Install kubeconform
-        env:
-          # renovate: datasource=github-releases depName=yannh/kubeconform
-          KUBECONFORM_VERSION: v0.8.0
-        run: |
-          curl -fsSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
-            | sudo tar -xz -C /usr/local/bin kubeconform
+        run: mise run helm-unittest
 
       # Both commands ct runs via `additional-commands`, over every chart including the two
       # ct.yaml excludes from install. Chart.lock is gitignored, so umbrellas need

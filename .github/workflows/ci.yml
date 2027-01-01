@@ -26,41 +26,19 @@ jobs:
           fetch-depth: 0            # ct needs history to diff against main
           persist-credentials: false
 
-      - name: Set up Helm
-        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+      # Versions are in mise.toml, checksums in mise.lock. No cache: mise doesn't check restored tools
+      # against the lockfile, and a fresh install takes seconds.
+      - name: Install tools
+        uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
         with:
-          # renovate: datasource=github-releases depName=helm/helm
-          version: v4.3.3
-
-      - name: Set up Python
-        # ct's yamllint + yamale need Python
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
-        with:
-          python-version: '3.x'
-
-      - name: Set up chart-testing
-        uses: helm/chart-testing-action@720270857a28afd41e2426521a7801db09e9b510 # v2.9.0
-        with:
-          # renovate: datasource=github-releases depName=helm/chart-testing
-          version: v3.15.0
+          version: v2026.12.21
+          cache: false
 
       - name: Install helm-unittest plugin
-        env:
-          # renovate: datasource=github-releases depName=helm-unittest/helm-unittest
-          UNITTEST_VERSION: v1.3.0
-        # Helm 4 verifies plugin sources by default; unsigned git installs need --verify=false
-        run: helm plugin install https://github.com/helm-unittest/helm-unittest --version "${UNITTEST_VERSION#v}" --verify=false
+        run: mise run helm-unittest
 
-      - name: Install kubeconform
-        env:
-          # renovate: datasource=github-releases depName=yannh/kubeconform
-          KUBECONFORM_VERSION: v0.8.0
-        run: |
-          curl -fsSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
-            | sudo tar -xz -C /usr/local/bin kubeconform
-
-      # A PR that changes only this workflow or the ct config changes no chart, so ct would
-      # do no work and report green, and a broken tool update would first fail on an
+      # A PR that changes only this workflow, the ct config or the tool versions changes no chart, so
+      # ct would do no work and report green, and a broken tool update would first fail on an
       # unrelated chart PR. Test one small chart instead.
       - name: Select charts to test
         id: select
@@ -71,7 +49,7 @@ jobs:
           if [ -n "$changed" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
             printf 'Changed charts:\n%s\n' "$changed"
-          elif ! git diff --quiet origin/main...HEAD -- .github/workflows/ci.yml .github/ct; then
+          elif ! git diff --quiet origin/main...HEAD -- .github/workflows/ci.yml .github/ct mise.toml mise.lock; then
             {
               echo "run=true"
               echo "charts=${SMOKE_CHART}"
@@ -92,7 +70,7 @@ jobs:
 
       - name: Create kind cluster
         if: steps.select.outputs.run == 'true'
-        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        run: kind create cluster --name chart-testing --wait 60s
 
       # Integration tier: prove charts install, upgrade from main's version and reach Ready on a
       # real cluster.

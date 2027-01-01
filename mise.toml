@@ -1,0 +1,47 @@
+# Tool versions for CI and local setups: https://mise.jdx.dev
+# After editing one by hand, run `mise lock` and commit mise.lock too.
+
+# Only a warning, so that Renovate can still update mise.lock if its mise is older.
+min_version = { soft = "2026.12.19" }
+
+[tools]
+"aqua:helm/chart-testing" = "3.15.0"
+"aqua:rhysd/actionlint" = "1.7.12"
+helm = "4.3.3"
+helm-docs = "1.16.1"
+k3d = "5.9.0"
+kind = "0.33.0"
+kubeconform = "0.8.0"
+# Keep within one minor version of kind's default Kubernetes version.
+kubectl = "1.37.1"
+# The default glibc build needs glibc 2.38, which Debian 12 doesn't have.
+"github:lycheeverse/lychee" = { version = "0.24.2", version_prefix = "lychee-v", libc = "musl" }
+pipx = "1.22.0"
+# `ct lint` runs yamale and yamllint. They use pipx because Renovate can't update the lockfile entries
+# mise writes for uv: that needs uv installed where Renovate runs.
+"pypi:yamale" = { version = "6.0.0", uvx = false }
+"pypi:yamllint" = { version = "1.33.0", uvx = false }
+python = "3.14.11"
+shellcheck = "0.11.0" # actionlint runs it on `run:` blocks
+task = "3.55.0"
+
+[vars]
+# A Helm plugin, which mise can't install as a tool. The task below installs it.
+# renovate: datasource=github-releases depName=helm-unittest/helm-unittest
+helm_unittest_version = "v1.3.0"
+
+[tasks.helm-unittest]
+description = "Install the helm-unittest plugin, replacing any other version"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+want="{{ vars.helm_unittest_version | trim_start(pat='v') }}"
+have="$(helm plugin list | awk '$1 == "unittest" { print $2 }')"
+if [ "$have" = "$want" ]; then
+  echo "helm-unittest $want is already installed"
+  exit 0
+fi
+if [ -n "$have" ]; then helm plugin uninstall unittest; fi
+# Helm 4 verifies plugin sources by default; unsigned git installs need --verify=false
+helm plugin install https://github.com/helm-unittest/helm-unittest --version "$want" --verify=false
+'''

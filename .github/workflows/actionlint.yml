@@ -31,12 +31,14 @@ jobs:
         with:
           persist-credentials: false
 
-      # Digest-pinned image, not the `bash <(curl .../download-actionlint.bash)` form the
-      # upstream docs lead with, and not a curl'd release tarball: both fetch by tag with
-      # no content verification, and this repo SHA-pins every action precisely to avoid
-      # that. The image also carries its own shellcheck, so `run:` blocks are linted with
-      # a pinned version rather than whatever the runner image happens to ship.
-      - name: Run actionlint
-        uses: docker://docker.io/rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+      # Versions are in mise.toml, checksums in mise.lock. shellcheck is installed too, so actionlint
+      # lints `run:` blocks with the pinned version and not the one on the runner image.
+      - name: Install tools
+        uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
         with:
-          args: -color
+          version: v2026.12.21
+          cache: false
+          install_args: aqua:rhysd/actionlint shellcheck
+
+      - name: Run actionlint
+        run: actionlint -color

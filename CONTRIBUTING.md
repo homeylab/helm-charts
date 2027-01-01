@@ -17,17 +17,30 @@ A monorepo of independent Helm charts under `charts/<chart>/`, each wrapping one
 
 ## Prerequisites
 
-| Tool | Purpose | Install |
+[`mise.toml`](mise.toml) pins the version of every tool below, and CI installs from it. The easiest setup is [mise](https://mise.jdx.dev/getting-started.html), which installs the same versions:
+
+```bash
+mise trust                # allow this repo's mise.toml
+mise install --locked     # install the tools and check them against mise.lock
+mise run helm-unittest    # install the helm-unittest plugin, replacing any other version
+```
+
+Using mise is optional. You can install the tools yourself, but other versions can give different results from CI.
+
+| Tool | Purpose | Without mise |
 | --- | --- | --- |
-| [Helm](https://helm.sh/docs/intro/install/) 4 | render/lint/package charts | `helm` - CI uses `v4.3.3` |
-| [go-task](https://taskfile.dev/installation/) | task runner (all commands below) | `task` |
-| [helm-unittest](https://github.com/helm-unittest/helm-unittest) | template unit tests | `helm plugin install https://github.com/helm-unittest/helm-unittest --version 1.1.1 --verify=false` - the version CI uses; Helm 4 can't verify a plugin installed from git |
-| [helm-docs](https://github.com/norwoodj/helm-docs) | generate `README.md` from templates | a [pinned release binary](https://github.com/norwoodj/helm-docs/releases) - CI uses `v1.16.1`, and `go install` builds render version-dependent template helpers differently |
-| [kubeconform](https://github.com/yannh/kubeconform) | validate rendered manifests | `kubeconform` |
-| [lychee](https://github.com/lycheeverse/lychee) | resolve markdown links and anchors | a [pinned release binary](https://github.com/lycheeverse/lychee/releases) - CI uses `v0.24.2`; take the `musl` build if your glibc is older than 2.38 |
-| [chart-testing](https://github.com/helm/chart-testing) (`ct`) | install charts on a real cluster | `ct` |
-| [kind](https://kind.sigs.k8s.io/) + `kubectl` | local cluster for `ct` / `deploy-local` | `kind`, `kubectl` |
-| [actionlint](https://github.com/rhysd/actionlint) (+ [shellcheck](https://www.shellcheck.net/)) | lint the GitHub Actions workflows | `actionlint`, `shellcheck` |
+| [Helm](https://helm.sh/docs/intro/install/) 4 | render/lint/package charts | |
+| [go-task](https://taskfile.dev/installation/) | task runner (all commands below) | |
+| [helm-unittest](https://github.com/helm-unittest/helm-unittest) | template unit tests | use the `helm plugin install` command in `mise.toml`, with the version from there; Helm 4 can't verify a plugin installed from git |
+| [helm-docs](https://github.com/norwoodj/helm-docs) | generate `README.md` from templates | use a [release binary](https://github.com/norwoodj/helm-docs/releases); `go install` builds render version-dependent template helpers differently |
+| [kubeconform](https://github.com/yannh/kubeconform) | validate rendered manifests | |
+| [lychee](https://github.com/lycheeverse/lychee) | resolve markdown links and anchors | use a [release binary](https://github.com/lycheeverse/lychee/releases); take the `musl` build if your glibc is older than 2.38 |
+| [chart-testing](https://github.com/helm/chart-testing) (`ct`) | lint charts and install them on a real cluster | `ct lint` also needs `yamllint` and `yamale` |
+| [kind](https://kind.sigs.k8s.io/) + `kubectl` | local cluster for `ct` / `deploy-local` | |
+| [k3d](https://k3d.io/) | local k3s cluster, as an alternative to kind | |
+| [actionlint](https://github.com/rhysd/actionlint) (+ [shellcheck](https://www.shellcheck.net/)) | lint the GitHub Actions workflows | |
+
+To change a version, edit `mise.toml`, run `mise lock` and commit both files. Renovate does the same for new releases.
 
 Every task takes the target chart as `APP=<chart>`, e.g. `task verify APP=bookstack`. Run `task --list` to see all targets.
 
@@ -157,13 +170,13 @@ Three workflows run on a PR to `main`.
 2. **`helm unittest` + `kubeconform`** via `additional-commands`.
 3. **`ct install`** on kind, waiting for Ready (`nut-exporter` excluded, deprecated) — catches what render checks miss: probes, image pull, PVC provisioning. It then upgrades from `main`'s version, unless the major version changed, which catches changes to immutable fields.
 
-If no chart changed but `ci.yml` or `.github/ct/**` did, all three run on `tdarr-exporter` without the version check, so a tool update gets a real test.
+If no chart changed but `ci.yml`, `.github/ct/**`, `mise.toml` or `mise.lock` did, all three run on `tdarr-exporter` without the version check, so a tool update gets a real test.
 
 Its **`Lint and unit-test changed charts`** check is required by the repository's rulesets.
 
 **[`ci-tooling.yml`](.github/workflows/ci-tooling.yml)** — `helm unittest` + `scripts/ci/kubeconform.sh` against **every** chart, plus the README drift and link checks (`task docs-drift`, `task check-links`); no `ct`, no kind, a handful of seconds. It exists because `ct` only looks under `chart-dirs: [charts]`: a PR that edits only `scripts/ci/**` changes no chart, so every step above skips. The same blind spot covers the helmignored chart-side inputs `charts/*/ci/kubeconform-overlay.yaml` and `charts/*/tests/**`.
 
-**[`actionlint.yml`](.github/workflows/actionlint.yml)** — type-checks the workflows, so a typo'd `uses:`, undefined context property or bad `if:` fails here instead of during a release. Mirrored by `task actionlint`; install `shellcheck` alongside actionlint, since it is picked up automatically to lint `run:` blocks and CI's image bundles it.
+**[`actionlint.yml`](.github/workflows/actionlint.yml)** — type-checks the workflows, so a typo'd `uses:`, undefined context property or bad `if:` fails here instead of during a release. Mirrored by `task actionlint`; install `shellcheck` alongside actionlint, since it is picked up automatically to lint `run:` blocks.
 
 ### Why every PR runs all three
 
