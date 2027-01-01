@@ -1,9 +1,14 @@
 name: CI tooling
 permissions: {}
 
-# The only place CI runs the unit tests and kubeconform. They cover every chart, not just the
-# changed ones, because `ct` in ci.yml can't see changes to scripts/ or to a chart's `ci/` and
-# `tests/` folders. A broken kubeconform.sh or test suite would otherwise merge green.
+# The static validation tier lives outside `chart-dirs: [charts]`, so `ct list-changed`
+# returns nothing for a PR that only edits it and every step in ci.yml skips. `ct lint`
+# is no help either — with no changed charts it prints "All charts linted successfully"
+# and exits 0 on zero work. A typo in kubeconform.sh would merge green.
+#
+# The same blind spot covers the chart-side inputs `ct` cannot see: the helmignored
+# `ci/` overlays and `tests/` suites. On a PR that touches only those, ci.yml's job is
+# the one that does no work, and this one runs every unit suite in the fleet.
 #
 # Runs on every PR, deliberately unfiltered, because this is a required status check.
 # A path-filtered check can never be required: PRs that miss the filter never report it,
@@ -45,8 +50,9 @@ jobs:
       - name: Install helm-unittest plugin
         run: mise run helm-unittest
 
-      # Chart.lock is gitignored, so umbrellas need `dependency update` (build has no lock to read).
-      # --strict fails on a misspelled field in a test, which is otherwise ignored.
+      # Both commands ct runs via `additional-commands`, over every chart including the two
+      # ct.yaml excludes from install. Chart.lock is gitignored, so umbrellas need
+      # `dependency update` (build has no lock to read).
       - name: Run unittest + kubeconform on every chart
         run: |
           fail=0

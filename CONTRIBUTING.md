@@ -202,22 +202,23 @@ Guidance for coding agents is in `AGENTS.md`.
 
 Three workflows run on a PR to `main`.
 
-**[`ci.yml`](.github/workflows/ci.yml)** — `ct` over each chart changed vs `main`, so the gate scales with your diff. [`.github/ct/ct.yaml`](.github/ct/ct.yaml) is the source of truth. `task verify` covers only its `helm lint`.
+**[`ci.yml`](.github/workflows/ci.yml)** — `ct` over each chart changed vs `main`, so the gate scales with your diff. [`.github/ct/ct.yaml`](.github/ct/ct.yaml) is the source of truth. `task verify` covers only part of it: `helm lint`, `helm unittest` and `kubeconform`.
 
 1. **`ct lint`** — `helm lint` + yamllint + yamale schema + **`--check-version-increment`**, which fails unless `Chart.yaml` `version` exceeds `main`'s.
-2. **`ct install`** on kind, waiting for Ready (`nut-exporter` excluded, deprecated) — catches what render checks miss: probes, image pull, PVC provisioning. It then upgrades from `main`'s version, unless the major version changed, which catches changes to immutable fields.
+2. **`helm unittest` + `kubeconform`** via `additional-commands`.
+3. **`ct install`** on kind, waiting for Ready (`nut-exporter` excluded, deprecated) — catches what render checks miss: probes, image pull, PVC provisioning. It then upgrades from `main`'s version, unless the major version changed, which catches changes to immutable fields.
 
-If no chart changed but `ci.yml`, `.github/ct/**`, `mise.toml` or `mise.lock` did, both run on `tdarr-exporter` without the version check, so a tool update gets a real test.
+If no chart changed but `ci.yml`, `.github/ct/**`, `mise.toml` or `mise.lock` did, all three run on `tdarr-exporter` without the version check, so a tool update gets a real test.
 
-Its **`Lint and install changed charts`** check is required by the repository's rulesets.
+Its **`Lint and unit-test changed charts`** check is required by the repository's rulesets.
 
-**[`ci-tooling.yml`](.github/workflows/ci-tooling.yml)** — `helm unittest` + `scripts/ci/kubeconform.sh` against **every** chart, plus a check that the generated READMEs are current (it runs the same command as `task docs` and fails if anything changes) and the link checks (`task check-links`); no `ct`, no kind, a handful of seconds. It is separate because `ct` only looks under `chart-dirs: [charts]`: a PR that edits only `scripts/ci/**` changes no chart, so every step above skips. The same blind spot covers the helmignored chart-side inputs `charts/*/ci/kubeconform-overlay.yaml` and `charts/*/tests/**`.
+**[`ci-tooling.yml`](.github/workflows/ci-tooling.yml)** — `helm unittest` + `scripts/ci/kubeconform.sh` against **every** chart, plus the README check (it runs the same command as `task docs` and fails if a README changes) and the link checks (`task check-links`); no `ct`, no kind, a handful of seconds. It exists because `ct` only looks under `chart-dirs: [charts]`: a PR that edits only `scripts/ci/**` changes no chart, so every step above skips. The same blind spot covers the helmignored chart-side inputs `charts/*/ci/kubeconform-overlay.yaml` and `charts/*/tests/**`.
 
 **[`actionlint.yml`](.github/workflows/actionlint.yml)** — type-checks the workflows, so a typo'd `uses:`, undefined context property or bad `if:` fails here instead of during a release. Mirrored by `task actionlint`; install `shellcheck` alongside actionlint, since it is picked up automatically to lint `run:` blocks. The same job runs `shellcheck` on `scripts/`.
 
 ### Why every PR runs all three
 
-All three are required contexts on `main` — `Lint and install changed charts`, `Validate the static tier against every chart`, `Lint workflow files` — and none carries a `paths:` filter, deliberately. A path-filtered check never reports on PRs that miss the filter, so the rulesets would wait on it forever. The cost of that is a docs-only PR running the lot: `ci.yml` finds no changed chart or CI setup, skips its lint/install steps and reports green in under a minute, while the other two do their (cheap, cluster-free) work in full.
+All three are required contexts on `main` — `Lint and unit-test changed charts`, `Validate the static tier against every chart`, `Lint workflow files` — and none carries a `paths:` filter, deliberately. A path-filtered check never reports on PRs that miss the filter, so the rulesets would wait on it forever. The cost of that is a docs-only PR running the lot: `ci.yml` finds no changed chart or CI setup, skips its lint/install steps and reports green in under a minute, while the other two do their (cheap, cluster-free) work in full.
 
 One consequence to know about: **retargeting a PR's base branch does not start a run.** A stacked PR whose base is auto-retargeted to `main` when the parent merges reports no checks at all, and stays unmergeable until you push to it — rebase onto `main` and force-push.
 

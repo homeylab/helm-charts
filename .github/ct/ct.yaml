@@ -18,7 +18,11 @@ upgrade: true
 helm-extra-args: --timeout 600s
 # Respect each chart's .helmignore when deciding which charts changed. The .helmignore
 # files exclude ci/ and tests/, so test-only edits neither ship in the package nor force
-# a version bump + release. Tradeoff: a test-only edit gets no lint or install run
-# until the chart itself changes, only the unit tests and kubeconform in ci-tooling.yml.
-# Matches prometheus-community/helm-charts.
+# a version bump + release. Tradeoff: a test-only edit gets no lint/unittest/install run
+# until the chart itself changes. Matches prometheus-community/helm-charts.
 use-helmignore: true
+# ct runs these as bare argv per changed chart (NO shell — no pipes). {{ .Path }} = chart dir.
+# --strict fails on a misspelled field in a test, which is otherwise ignored.
+additional-commands:
+  - "helm unittest --strict {{ .Path }}"
+  - "bash scripts/ci/kubeconform.sh {{ .Path }}"
