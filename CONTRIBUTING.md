@@ -49,9 +49,9 @@ Using mise is optional. You can install the tools yourself, but other versions c
 | [kind](https://kind.sigs.k8s.io/) | the cluster CI installs charts on | not needed locally |
 | [actionlint](https://github.com/rhysd/actionlint) (+ [shellcheck](https://www.shellcheck.net/)) | lint the GitHub Actions workflows and shell scripts | |
 
-To change a version, edit `mise.toml`, run `mise lock` and commit both files. Renovate does the same for new releases. It puts them in one pull request, except kubectl and lychee.
+To change a version, edit `mise.toml`, run `mise lock` and commit both files. Renovate does the same for new releases. It puts them in one pull request, except kubectl, Python and lychee.
 
-kubectl must stay [within one minor version](https://kubernetes.io/releases/version-skew-policy/#kubectl) of both the local k3d cluster and CI's kind cluster. Its minor updates wait on the [dependency dashboard](https://github.com/homeylab/helm-charts/issues/98) until a maintainer approves them.
+kubectl must stay [within one minor version](https://kubernetes.io/releases/version-skew-policy/#kubectl) of both the local k3d cluster and CI's kind cluster. Its minor updates wait on the [dependency dashboard](https://github.com/homeylab/helm-charts/issues/98) until a maintainer approves them. Python's minor updates wait there too, because a new one can break yamllint and yamale.
 
 Every task takes the target chart as `APP=<chart>`, e.g. `task verify APP=bookstack`. Run `task --list` to see all targets.
 
