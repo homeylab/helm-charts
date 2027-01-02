@@ -67,15 +67,23 @@
       "prConcurrentLimit": 0
     },
     {
-      "description": "Update the tools in mise.toml together, in one PR. kubectl has its own rule below. lychee stays separate because its releases don't always have the files mise needs, and then mise.lock can't be updated for any tool in the PR.",
+      "description": "Update the tools in mise.toml together, in one PR. kubectl and python have their own rules below. lychee stays separate because its releases don't always have the files mise needs, and then mise.lock can't be updated for any tool in the PR.",
       "matchFileNames": ["mise.toml"],
-      "matchDepNames": ["!kubectl", "!github:lycheeverse/lychee"],
+      "matchDepNames": ["!kubectl", "!python", "!github:lycheeverse/lychee"],
       "groupName": "development tools"
     },
     {
       "description": "kubectl must stay within one minor version of the clusters charts are tested on, so its minor and major updates wait for approval on the dashboard. Patches are separate, or a waiting minor update would hide them.",
       "matchManagers": ["mise"],
       "matchDepNames": ["kubectl"],
+      "separateMinorPatch": true,
+      "minor": { "dependencyDashboardApproval": true },
+      "major": { "dependencyDashboardApproval": true }
+    },
+    {
+      "description": "A new Python minor version can break yamllint and yamale, which would hold up every other tool in the group. Its minor and major updates wait for approval on the dashboard. Patches are separate, or a waiting minor update would hide them.",
+      "matchManagers": ["mise"],
+      "matchDepNames": ["python"],
       "separateMinorPatch": true,
       "minor": { "dependencyDashboardApproval": true },
       "major": { "dependencyDashboardApproval": true }
