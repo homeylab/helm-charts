@@ -3,6 +3,11 @@
 Every version's upgrade and migration notes for the `bookstack` chart, newest first. The [chart README](https://github.com/homeylab/helm-charts/blob/main/charts/bookstack/README.md)
 flags the breaking ones in the **current** major; earlier majors are covered only here.
 
+## From 5.9.0 to 5.10.0
+**Only if `bookstack-file-exporter.enabled` is `true`.**
+
+Optional `bookstack-file-exporter` subchart bumped to `1.3.0` (exporter `4.0.0`), which changes image and attachment file names in the archive (breaking) and has a security fix if you export attachments. See the subchart's [upgrade notes](https://github.com/homeylab/helm-charts/blob/main/charts/bookstack-file-exporter/docs/upgrade.md#from-12x-to-130).
+
 ## From 5.7.0 to 5.7.1
 **Only if `bookstack-file-exporter.enabled: true`, `bookstack-file-exporter.config.assets.export_images` is `true`, and BookStack serves images from another host, such as S3 or a CDN.**
 
