@@ -259,6 +259,7 @@ extraEnv:
 | mariadb.auth.rootPassword | string | `""` | mariadb root password; ignored if `auth.existingSecret` is set |
 | mariadb.auth.username | string | `"bookstack"` | application db username created on first boot; single source of truth for bookstack's `config.dbUser` when `mariadb.enabled` is true |
 | mariadb.enabled | bool | `true` | deploy the embedded CloudPirates mariadb subchart; set to `false` to use an external database via `config.dbHost` |
+| mariadb.image.tag | string | a long-term release, see `values.yaml` | mariadb image tag, kept on a [long-term support](https://mariadb.org/about/#maintenance-policy) series |
 | mariadb.persistence.accessModes | list | `["ReadWriteOnce"]` | mariadb PVC access modes |
 | mariadb.persistence.enabled | bool | `true` | enable a PVC for the embedded mariadb data volume |
 | mariadb.persistence.existingClaim | string | `""` | use an existing PVC instead of creating one |
