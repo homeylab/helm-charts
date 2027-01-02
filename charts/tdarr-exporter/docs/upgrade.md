@@ -3,6 +3,9 @@
 Every version's upgrade and migration notes for the `tdarr-exporter` chart, newest first. The [chart README](https://github.com/homeylab/helm-charts/blob/main/charts/tdarr-exporter/README.md)
 flags the breaking ones in the **current** major; earlier majors are covered only here.
 
+## From 2.3.X to 2.4.0
+Exporter upgraded to `4.0.0`. No chart settings change, but some worker metrics do (breaking). If you use the [Grafana dashboard](https://grafana.com/grafana/dashboards/20388-tdarr/), import its new version. Read the [v4.0.0 release notes](https://github.com/homeylab/tdarr-exporter/releases/tag/v4.0.0) if you have your own dashboards or alerts, or run Tdarr before `3.05.00`.
+
 ## From 2.2.0 to 2.3.0
 Exporter upgraded to `3.1.0` (`appVersion` `3.0.0` -> `3.1.0`). No chart configuration changes.
 
