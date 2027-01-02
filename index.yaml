@@ -8,6 +8,45 @@ entries:
           url: https://github.com/homeylab/helm-charts/tree/main/charts/bookstack
     apiVersion: v2
     appVersion: version-v26.12.1
+    created: "2027-01-02T06:28:05.055624187Z"
+    dependencies:
+    - condition: mariadb.enabled
+      name: mariadb
+      repository: oci://registry-1.docker.io/cloudpirates
+      version: 0.18.1
+    - condition: bookstack-file-exporter.enabled
+      name: bookstack-file-exporter
+      repository: oci://registry-1.docker.io/homeylabcharts
+      version: 1.2.3
+    description: bookstack documentation platform
+    digest: 020084addffcaf6098afc30c0c9322b9866efbfcbb12e4ae7bef7c92d33ff49d
+    home: https://www.bookstackapp.com/
+    icon: https://raw.githubusercontent.com/BookStackApp/BookStack/development/public/icon.png
+    keywords:
+    - bookstack
+    - wiki
+    - documentation
+    - knowledge-base
+    kubeVersion: '>=1.21.0-0'
+    maintainers:
+    - name: homeylab
+      url: https://github.com/homeylab
+    name: bookstack
+    sources:
+    - https://github.com/BookStackApp/BookStack
+    - https://github.com/linuxserver/docker-bookstack
+    - https://github.com/homeylab/helm-charts
+    type: application
+    urls:
+    - https://github.com/homeylab/helm-charts/releases/download/bookstack-5.9.0/bookstack-5.9.0.tgz
+    version: 5.9.0
+  - annotations:
+      artifacthub.io/license: MIT
+      artifacthub.io/links: |
+        - name: Chart Source
+          url: https://github.com/homeylab/helm-charts/tree/main/charts/bookstack
+    apiVersion: v2
+    appVersion: version-v26.12.1
     created: "2027-01-02T06:03:03.402570704Z"
     dependencies:
     - condition: mariadb.enabled
@@ -4194,4 +4233,4 @@ entries:
     urls:
     - https://github.com/homeylab/helm-charts/releases/download/v-rising-0.0.1/v-rising-0.0.1.tgz
     version: 0.0.1
-generated: "2027-01-02T06:03:03.403268781Z"
+generated: "2027-01-02T06:28:05.056072292Z"
