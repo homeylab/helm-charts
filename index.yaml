@@ -3144,6 +3144,35 @@ entries:
         - name: Chart Source
           url: https://github.com/homeylab/helm-charts/tree/main/charts/tdarr-exporter
     apiVersion: v2
+    appVersion: 4.0.0
+    created: "2027-01-02T07:54:29.366560673Z"
+    description: A Helm chart to export Prometheus metrics for Tdarr.
+    digest: 3e9170d7b5dd4e0b3738af4ff1ac945dde97bb6365c012ecf41f58d23fdaa26c
+    home: https://github.com/homeylab/tdarr-exporter
+    keywords:
+    - tdarr
+    - transcode
+    - prometheus
+    - exporter
+    - metrics
+    kubeVersion: '>=1.19.0-0'
+    maintainers:
+    - name: homeylab
+      url: https://github.com/homeylab
+    name: tdarr-exporter
+    sources:
+    - https://github.com/homeylab/tdarr-exporter
+    - https://github.com/homeylab/helm-charts
+    type: application
+    urls:
+    - https://github.com/homeylab/helm-charts/releases/download/tdarr-exporter-2.4.0/tdarr-exporter-2.4.0.tgz
+    version: 2.4.0
+  - annotations:
+      artifacthub.io/license: MIT
+      artifacthub.io/links: |
+        - name: Chart Source
+          url: https://github.com/homeylab/helm-charts/tree/main/charts/tdarr-exporter
+    apiVersion: v2
     appVersion: 3.1.1
     created: "2027-01-01T09:49:44.967497317Z"
     description: A Helm chart to export Prometheus metrics for Tdarr.
@@ -4233,4 +4262,4 @@ entries:
     urls:
     - https://github.com/homeylab/helm-charts/releases/download/v-rising-0.0.1/v-rising-0.0.1.tgz
     version: 0.0.1
-generated: "2027-01-02T06:28:05.056072292Z"
+generated: "2027-01-02T07:54:29.366834901Z"
