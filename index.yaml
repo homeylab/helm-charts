@@ -1249,6 +1249,36 @@ entries:
         - name: Chart Source
           url: https://github.com/homeylab/helm-charts/tree/main/charts/bookstack-file-exporter
     apiVersion: v2
+    appVersion: 4.0.0
+    created: "2027-01-02T07:59:00.77528155Z"
+    description: A Helm chart to run scheduled exports/backups of a BookStack instance's
+      pages, images, and attachments.
+    digest: 4ef588bff8afaef9691bfea69233ce5a7693e54633a161358e293807bacca281
+    home: https://github.com/homeylab/helm-charts
+    keywords:
+    - bookstack
+    - backup
+    - export
+    - wiki
+    - documentation
+    kubeVersion: '>=1.21.0-0'
+    maintainers:
+    - name: homeylab
+      url: https://github.com/homeylab
+    name: bookstack-file-exporter
+    sources:
+    - https://github.com/homeylab/helm-charts
+    - https://github.com/homeylab/bookstack-file-exporter
+    type: application
+    urls:
+    - https://github.com/homeylab/helm-charts/releases/download/bookstack-file-exporter-1.3.0/bookstack-file-exporter-1.3.0.tgz
+    version: 1.3.0
+  - annotations:
+      artifacthub.io/license: MIT
+      artifacthub.io/links: |
+        - name: Chart Source
+          url: https://github.com/homeylab/helm-charts/tree/main/charts/bookstack-file-exporter
+    apiVersion: v2
     appVersion: 3.0.2
     created: "2027-01-01T09:49:44.056880354Z"
     description: A Helm chart to run scheduled exports/backups of a BookStack instance's
@@ -4262,4 +4292,4 @@ entries:
     urls:
     - https://github.com/homeylab/helm-charts/releases/download/v-rising-0.0.1/v-rising-0.0.1.tgz
     version: 0.0.1
-generated: "2027-01-02T07:54:29.366834901Z"
+generated: "2027-01-02T07:59:00.775589044Z"
