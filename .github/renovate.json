@@ -78,11 +78,12 @@
       "groupSlug": "{{packageFileDir}}"
     },
     {
-      "description": "Keep our own subcharts apart from third-party ones, so a held-back update such as mariadb doesn't block them",
+      "description": "Keep our own subcharts apart from third-party ones, so a held-back update such as mariadb doesn't block them. Patch and minor updates get separate PRs, because the parent's version bump only follows the first update in a PR.",
       "matchManagers": ["helmv3"],
       "matchPackageNames": ["registry-1.docker.io/homeylabcharts/**"],
       "groupName": "{{packageFileDir}} homeylab chart deps",
-      "groupSlug": "{{packageFileDir}}-homeylab"
+      "groupSlug": "{{packageFileDir}}-homeylab",
+      "separateMinorPatch": true
     },
     {
       "description": "Bump the chart's own version when its appVersion image is updated. Scoped via {{packageFileDir}} to the updated chart's dir so unrelated charts are not bumped. Patch upstream -> chart patch, minor/major upstream -> chart minor.",
