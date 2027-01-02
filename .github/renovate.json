@@ -20,6 +20,14 @@
     },
     {
       "customType": "regex",
+      "description": "Track an image tag in values.yaml that replaces a subchart's default. It needs a renovate comment above it.",
+      "managerFilePatterns": ["charts/*/values.yaml"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+(?:#[^\\n]*\\s+)*tag:\\s*\"(?<currentValue>[^\"\\s]+)\""
+      ]
+    },
+    {
+      "customType": "regex",
       "description": "Track the helm-unittest plugin in mise.toml, which the built-in mise manager misses. That manager updates the tools and mise.lock.",
       "managerFilePatterns": ["mise.toml"],
       "matchStrings": [
@@ -73,12 +81,20 @@
       "major": { "dependencyDashboardApproval": true }
     },
     {
+      "description": "MariaDB can't be downgraded, and most of its releases are only supported for about three months. Minor and major updates wait for approval on the dashboard: approve one only if it's a long-term release and BookStack tests against it. The dashboard may only list a newer short-lived release, so change the tag by hand to move to a long-term one. Patches are separate, or a waiting update would hide them.",
+      "matchFileNames": ["charts/bookstack/values.yaml"],
+      "matchDepNames": ["mariadb"],
+      "separateMinorPatch": true,
+      "minor": { "dependencyDashboardApproval": true },
+      "major": { "dependencyDashboardApproval": true }
+    },
+    {
       "matchManagers": ["helmv3"],
       "groupName": "{{packageFileDir}} chart deps",
       "groupSlug": "{{packageFileDir}}"
     },
     {
-      "description": "Keep our own subcharts apart from third-party ones, so a held-back update such as mariadb doesn't block them. Patch and minor updates get separate PRs, because the parent's version bump only follows the first update in a PR.",
+      "description": "Keep our own subcharts apart from third-party ones, so a held-back update doesn't block them. Patch and minor updates get separate PRs, because the parent's version bump only follows the first update in a PR.",
       "matchManagers": ["helmv3"],
       "matchPackageNames": ["registry-1.docker.io/homeylabcharts/**"],
       "groupName": "{{packageFileDir}} homeylab chart deps",

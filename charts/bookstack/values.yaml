@@ -315,6 +315,14 @@ affinity: {}
 mariadb:
   # -- deploy the embedded CloudPirates mariadb subchart; set to `false` to use an external database via `config.dbHost`
   enabled: true
+  image:
+    ## The subchart's own default follows MariaDB's short-lived releases. Stay on a long-term one:
+    ## MariaDB doesn't support going back to an older series once the data has been upgraded.
+    ## The README doesn't show the version, because Renovate can't regenerate it.
+    # renovate: datasource=docker depName=mariadb
+    # -- mariadb image tag, kept on a [long-term support](https://mariadb.org/about/#maintenance-policy) series
+    # @default -- a long-term release, see `values.yaml`
+    tag: "12.3.4"
   auth:
     ## Root password. Ignored if existingSecret is set.
     # -- mariadb root password; ignored if `auth.existingSecret` is set
