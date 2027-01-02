@@ -20,10 +20,10 @@ kubectl = "1.37.1"
 pipx = "1.22.0"
 # `ct lint` runs yamale and yamllint. They use pipx because Renovate can't update the lockfile entries
 # mise writes for uv: that needs uv installed where Renovate runs.
-"pypi:yamale" = { version = "6.0.0", uvx = false }
-"pypi:yamllint" = { version = "1.33.0", uvx = false }
+"pypi:yamale" = { version = "6.1.0", uvx = false }
+"pypi:yamllint" = { version = "1.38.0", uvx = false }
 python = "3.14.11"
-shellcheck = "0.11.0" # actionlint runs it on `run:` blocks, and CI runs it on scripts/
+shellcheck = "0.12.0" # actionlint runs it on `run:` blocks, and CI runs it on scripts/
 task = "3.55.0"
 
 [vars]
