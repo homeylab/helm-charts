@@ -139,8 +139,9 @@ helm upgrade -f my-values.yaml exportarr -n exportarr oci://registry-1.docker.io
 
 | Start Chart Version | Target Chart Version | Upgrade Steps |
 | ------------------- | -------------------- | ------------- |
-| `3.1.X` | `4.0.0` | Image and `helm test` value schemas renamed (breaking); PrometheusRule support added. **Read the [upgrade notes](https://github.com/homeylab/helm-charts/blob/main/charts/exportarr/docs/upgrade.md#from-31x-to-400) before upgrading.** |
+| `4.5.X` | `4.6.0` | Only with `tdarr-exporter.enabled`: some of the subchart's worker metrics changed. [Upgrade notes](https://github.com/homeylab/helm-charts/blob/main/charts/exportarr/docs/upgrade.md#from-45x-to-460). |
 | `4.4.0` | `4.5.0` | The optional `tdarr-exporter` subchart no longer has the `tdarr_scrape_duration_seconds` metric. **Read the [upgrade notes](https://github.com/homeylab/helm-charts/blob/main/charts/exportarr/docs/upgrade.md#from-440-to-450) if `tdarr-exporter.enabled` is `true`.** |
+| `3.1.X` | `4.0.0` | Image and `helm test` value schemas renamed (breaking); PrometheusRule support added. **Read the [upgrade notes](https://github.com/homeylab/helm-charts/blob/main/charts/exportarr/docs/upgrade.md#from-31x-to-400) before upgrading.** |
 
 _Upgrades from earlier majors are covered in the [full upgrade notes](https://github.com/homeylab/helm-charts/blob/main/charts/exportarr/docs/upgrade.md)._
 
