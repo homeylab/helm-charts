@@ -3,6 +3,9 @@
 Every version's upgrade and migration notes for the `bookstack-file-exporter` chart, newest first. The [chart README](https://github.com/homeylab/helm-charts/blob/main/charts/bookstack-file-exporter/README.md)
 flags the breaking ones in the **current** major; earlier majors are covered only here.
 
+## From 1.2.X to 1.3.0
+Exporter upgraded to `4.0.0`. No chart settings change, but image and attachment file names in the archive now start with their BookStack ID (breaking). Read the [v4.0.0 release notes](https://github.com/homeylab/bookstack-file-exporter/releases/tag/v4.0.0) if a script relies on the old paths, or if you export attachments, which has a security fix.
+
 ## From 1.2.0 to 1.2.1
 **Only if `config.assets.export_images` is `true` and BookStack serves images from another host, such as S3 or a CDN.**
 
