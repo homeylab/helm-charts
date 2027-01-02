@@ -238,7 +238,7 @@ Both patterns are anchored (`/tests/`, not `tests/`) on purpose: unanchored, `te
 
 Pipeline:
 
-1. **Renovate** bumps `appVersion` on an upstream release, then the chart `version` (upstream patch → chart patch; minor/major → chart minor), scoped so only the changed chart bumps. The `helm-values` manager is disabled — image versions live in `appVersion`, never `values.yaml`. Updates wait three days after a release, except images on ghcr.io, which gives no release dates. Renovate doesn't rebuild a pull request just because `main` moved, only for conflicts or a newer release. If one is behind `main`, tick the rebase box in its description and wait for CI before merging.
+1. **Renovate** bumps `appVersion` on an upstream release, then the chart `version` (upstream patch → chart patch; minor/major → chart minor), scoped so only the changed chart bumps. The `helm-values` manager is disabled — image versions live in `appVersion`, never `values.yaml`. Updates wait three days after a release, except our own images and charts, and images on ghcr.io, which gives no release dates. Renovate doesn't rebuild a pull request just because `main` moved, only for conflicts or a newer release. If one is behind `main`, tick the rebase box in its description and wait for CI before merging.
 2. On **merge to `main`**, the `release` job in [`release.yml`](.github/workflows/release.yml):
    - **`chart-releaser`** publishes any chart whose `version` changed to the GitHub Pages repo (`CR_SKIP_EXISTING`), leaving the packaged `.tgz` (deps vendored) in `.cr-release-packages/`. It *packages* more than it publishes: the set is a file diff against `git describe --tags --abbrev=0 HEAD~`, which with per-chart tags can resolve to a tag from an older release.
    - a later step `helm push`es those packages to the `homeylabcharts` OCI registry on Docker Hub, **skipping any version already published there**. Pages is immutable by construction; the skip makes OCI match. Without it an unrelated edit republishes an unchanged chart under its existing tag with a new digest — `helm package` is not reproducible across checkouts (file mtimes land in the tarball).
@@ -253,7 +253,7 @@ Pipeline:
 
 `release.yml` packages a parent by pulling its first-party subcharts *from OCI*, but pushes subcharts to OCI later in the same job. Bumping a subchart **and** the parent's dependency on it in one merge therefore fails — the parent can't find the unpublished version, and the **whole release aborts**, not just that chart.
 
-**Rule:** ship the subchart bump in its own PR, then bump the parent's `dependencies[].version` in a follow-up. `mariadb` is third-party and already published, so it needs no ordering.
+**Rule:** ship the subchart bump in its own PR, then bump the parent's `dependencies[].version` in a follow-up. Renovate opens the follow-up, and bumps the parent's `version`, within about four hours of the subchart being published. Write it by hand if it's urgent, and add upgrade notes if users must act. `mariadb` is third-party and already published, so it needs no ordering.
 
 ### Artifact Hub annotations
 

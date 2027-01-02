@@ -52,6 +52,13 @@
       "minimumReleaseAgeBehaviour": "timestamp-optional"
     },
     {
+      "description": "We publish these images and charts ourselves, so the wait adds no safety. Open their PRs as soon as Renovate sees them, even when 10 others are open, which is its default limit.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["homeylab/**", "registry-1.docker.io/homeylabcharts/**"],
+      "minimumReleaseAge": null,
+      "prConcurrentLimit": 0
+    },
+    {
       "description": "Update the tools in mise.toml together, in one PR. kubectl has its own rule below. lychee stays separate because its releases don't always have the files mise needs, and then mise.lock can't be updated for any tool in the PR.",
       "matchFileNames": ["mise.toml"],
       "matchDepNames": ["!kubectl", "!github:lycheeverse/lychee"],
@@ -69,6 +76,13 @@
       "matchManagers": ["helmv3"],
       "groupName": "{{packageFileDir}} chart deps",
       "groupSlug": "{{packageFileDir}}"
+    },
+    {
+      "description": "Keep our own subcharts apart from third-party ones, so a held-back update such as mariadb doesn't block them",
+      "matchManagers": ["helmv3"],
+      "matchPackageNames": ["registry-1.docker.io/homeylabcharts/**"],
+      "groupName": "{{packageFileDir}} homeylab chart deps",
+      "groupSlug": "{{packageFileDir}}-homeylab"
     },
     {
       "description": "Bump the chart's own version when its appVersion image is updated. Scoped via {{packageFileDir}} to the updated chart's dir so unrelated charts are not bumped. Patch upstream -> chart patch, minor/major upstream -> chart minor.",
