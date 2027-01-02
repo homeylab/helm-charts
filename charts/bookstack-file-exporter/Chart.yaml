@@ -18,11 +18,11 @@ maintainers:
     url: https://github.com/homeylab
 
 # This is the chart version. SemVer: https://semver.org/
-version: 1.2.3
+version: 1.3.0
 
 # Application version (upstream image tag). Not SemVer-bound.
 # renovate: datasource=docker depName=homeylab/bookstack-file-exporter
-appVersion: "3.0.2"
+appVersion: "4.0.0"
 
 # Minimum supported Kubernetes version. The -0 suffix matches managed distros'
 # prerelease-style versions (e.g. v1.28.3-gke.x).
