@@ -3,6 +3,11 @@
 Every version's upgrade and migration notes for the `exportarr` chart, newest first. The [chart README](https://github.com/homeylab/helm-charts/blob/main/charts/exportarr/README.md)
 flags the breaking ones in the **current** major; earlier majors are covered only here.
 
+## From 4.5.X to 4.6.0
+**Only if `tdarr-exporter.enabled` is `true`.**
+
+Optional `tdarr-exporter` subchart bumped to `2.4.0` (exporter `4.0.0`), which changes some worker metrics (breaking) and has a new Grafana dashboard. With Tdarr before `3.05.00`, scrapes can also be slower. See the subchart's [upgrade notes](https://github.com/homeylab/helm-charts/blob/main/charts/tdarr-exporter/docs/upgrade.md#from-23x-to-240).
+
 ## From 4.4.0 to 4.5.0
 **Only if `tdarr-exporter.enabled` is `true`.**
 
